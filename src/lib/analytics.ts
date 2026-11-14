@@ -102,6 +102,8 @@ export function trackEvent(name: AnalyticsEvent, params: EventParams) {
   }
   startMetrika()
   window.ym?.(metrikaId, 'reachGoal', name, params)
+  // Every contact link also counts towards one shared «any contact» goal.
+  if (name === 'linkedin_click' || name === 'email_click' || name === 'resume_click') window.ym?.(metrikaId, 'reachGoal', 'contact_click', params)
   if (recordingAllowed()) {
     startClarity()
     window.clarity?.('event', name)
