@@ -1,5 +1,10 @@
 import { getAnalyticsConsent } from './analyticsConsent'
 
+/* Two levels of analytics.
+   Basic statistics (Yandex Metrica without Webvisor: visits, pages, sources, goals) run for every visitor
+   who has not pressed «Отклонить». Session recording (Metrica Webvisor and Microsoft Clarity) runs only
+   after «Принять». «Отклонить» switches everything off. */
+
 const metrikaId = Number(import.meta.env.VITE_YANDEX_METRIKA_ID || '113354835')
 const clarityId = import.meta.env.VITE_CLARITY_PROJECT_ID || 'yrw5j54ads'
 
@@ -15,9 +20,13 @@ export type AnalyticsEvent =
 
 type EventParams = Partial<Record<'project' | 'location' | 'source', string>>
 
-let initialized = false
+let metrikaStarted = false
+let clarityStarted = false
 let previousPageUrl: string | null = null
 let previousPagePath: string | null = null
+
+const basicAllowed = () => getAnalyticsConsent() !== 'deny'
+const recordingAllowed = () => getAnalyticsConsent() === 'allow'
 
 function addScript(src: string) {
   if ([...document.scripts].some((script) => script.src === src)) return
@@ -27,11 +36,10 @@ function addScript(src: string) {
   document.head.appendChild(script)
 }
 
-export function initAnalytics() {
-  if (initialized) return
-  initialized = true
-  if (!import.meta.env.PROD) return
-
+/** Metrica starts once per page load; Webvisor is decided at that moment, so a fresh consent records from the next load. */
+function startMetrika() {
+  if (metrikaStarted || !import.meta.env.PROD) return
+  metrikaStarted = true
   if (!window.ym) {
     const queue: YandexMetrika = (...args: unknown[]) => {
       ;(queue.a ??= []).push(args)
@@ -41,13 +49,17 @@ export function initAnalytics() {
   }
   window.ym(metrikaId, 'init', {
     defer: true,
-    webvisor: true,
+    webvisor: recordingAllowed(),
     clickmap: true,
     accurateTrackBounce: true,
     trackLinks: true,
   })
   addScript(`https://mc.yandex.ru/metrika/tag.js?id=${metrikaId}`)
+}
 
+function startClarity() {
+  if (clarityStarted || !import.meta.env.PROD || !recordingAllowed()) return
+  clarityStarted = true
   if (!window.clarity) {
     const queue: MicrosoftClarity = (...args: unknown[]) => {
       ;(queue.q ??= []).push(args)
@@ -57,11 +69,20 @@ export function initAnalytics() {
   addScript(`https://www.clarity.ms/tag/${clarityId}`)
 }
 
+/** Called when the choice changes: «Принять» adds Clarity at once, «Отклонить» needs a reload to unload the scripts. */
+export function applyConsent() {
+  if (!basicAllowed()) return (metrikaStarted || clarityStarted) && import.meta.env.PROD
+  startMetrika()
+  startClarity()
+  return false
+}
+
 // React StrictMode can rerun effects; only a changed route path is a new pageview.
 export function trackPageView(path: string, url: string) {
-  if (getAnalyticsConsent() !== 'allow') return false
+  if (!basicAllowed()) return false
   if (previousPagePath === path) return false
-  initAnalytics()
+  startMetrika()
+  startClarity()
   const referer = previousPageUrl ?? document.referrer
   previousPagePath = path
   previousPageUrl = url
@@ -74,12 +95,15 @@ export function trackPageView(path: string, url: string) {
 }
 
 export function trackEvent(name: AnalyticsEvent, params: EventParams) {
-  if (getAnalyticsConsent() !== 'allow') return
+  if (!basicAllowed()) return
   if (!import.meta.env.PROD) {
     console.info('[analytics]', name, params)
     return
   }
-  initAnalytics()
+  startMetrika()
   window.ym?.(metrikaId, 'reachGoal', name, params)
-  window.clarity?.('event', name)
+  if (recordingAllowed()) {
+    startClarity()
+    window.clarity?.('event', name)
+  }
 }
