@@ -251,3 +251,5 @@ html .copyright-document section > h2 + * { margin-top: 0; }
 .privacy-inline button { padding: 0; border: 0; background: none; color: var(--sc-ink); font: inherit; text-decoration: underline; text-decoration-color: rgba(8, 8, 8, .25); text-underline-offset: 3px; cursor: pointer; }
 .privacy-inline button:hover { text-decoration-color: currentColor; }
 .privacy-inline button:focus-visible { outline: 2px solid var(--sc-blue); outline-offset: 2px; border-radius: 4px; }
+/* Contact lines in documents sit tight together, without list bullets */
+html .copyright-document section > .copyright-contact-line + .copyright-contact-line { margin-top: calc(6 * var(--u)); }

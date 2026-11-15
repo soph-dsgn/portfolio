@@ -35,10 +35,11 @@ function InlineChoice({ consent, english }: { consent: ReturnType<typeof getAnal
   const turnOff = () => setAnalyticsConsent('deny')
   const turnOn = () => setAnalyticsConsent('allow')
   const button = (label: string, action: () => void) => <button type="button" onClick={action}>{label}</button>
-  const off = () => button(english ? 'Turn everything off' : 'Выключить всё', turnOff)
+  // The choice reads as a plain sentence: the state, then the action as a link inside the text.
+  const off = (lower = false) => button(english ? (lower ? 'turn everything off' : 'Turn everything off') : (lower ? 'выключить всё' : 'Выключить всё'), turnOff)
   return <p className="privacy-inline" id="privacy" aria-live="polite">
-    {consent === 'allow' && <>{english ? 'Statistics and session recording are on for you now' : 'Сейчас у вас включены статистика и запись сессий'}{'\u00a0·'} {off()}</>}
-    {consent === null && <>{english ? 'Only anonymous visit statistics are collected for you now' : 'Сейчас по вашим визитам собирается только обезличенная статистика'}{'\u00a0·'} {button(english ? 'Allow session recording' : 'Разрешить запись сессий', turnOn)}{'\u00a0·'} {off()}</>}
-    {consent === 'deny' && <>{english ? 'Analytics is fully off for you now' : 'Сейчас аналитика у вас полностью выключена'}{'\u00a0·'} {button(english ? 'Turn on' : 'Включить', turnOn)}</>}
+    {consent === 'allow' && <>{english ? 'Statistics and session recording are on for you now.' : 'Сейчас у вас включены статистика и запись сессий.'} {off()}</>}
+    {consent === null && <>{english ? 'Only anonymous visit statistics are collected for you now.' : 'Сейчас по вашим визитам собирается только обезличенная статистика.'} {button(english ? 'Allow session recording' : 'Разрешить запись сессий', turnOn)} {english ? 'or' : 'или'} {off(true)}</>}
+    {consent === 'deny' && <>{english ? 'Analytics is fully off for you now.' : 'Сейчас аналитика у вас полностью выключена.'} {button(english ? 'Turn on' : 'Включить', turnOn)}</>}
   </p>
 }

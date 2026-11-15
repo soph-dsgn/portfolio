@@ -15,6 +15,7 @@ export function CopyrightPage() {
         <article className="copyright-document">
         <header className="copyright-intro">
           <h1>Уведомление об авторских правах на материалы портфолио</h1>
+          <p className="copyright-updated">Дата последнего обновления: 1 октября 2026 г.</p>
         </header>
 
         <section aria-labelledby="copyright-law">
@@ -59,13 +60,11 @@ export function CopyrightPage() {
           <p>В случае нарушения исключительного права Автор оставляет за собой право требовать компенсацию в размере от десяти тысяч до десяти миллионов рублей (ст. 1301 ГК РФ) или в двукратном размере стоимости права использования произведения.</p>
         </section>
 
-        <footer className="copyright-meta">
-          <address className="copyright-contact">
-            <strong>Вопросы об авторских правах</strong><br />
-            <a href={profile.email} onClick={() => trackEvent('email_click', { location: 'copyright' })}>{profile.email.replace(/^mailto:/, '')}</a>
-          </address>
-          <p className="copyright-updated">Дата последнего обновления документа: 01.10.2026.</p>
-        </footer>
+        <section aria-labelledby="copyright-contacts">
+          <h2 id="copyright-contacts">6. Контакты</h2>
+          <p>По вопросам использования материалов портфолио и авторских прав можно связаться с Автором по электронной почте:</p>
+          <p className="copyright-contact-line">E-mail: <a href={profile.email} onClick={() => trackEvent('email_click', { location: 'copyright' })}>{profile.email.replace(/^mailto:/, '')}</a></p>
+        </section>
         </article>
       </main>
       <Footer />

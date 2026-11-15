@@ -54,7 +54,8 @@ export function PrivacyPage() {
   const { t } = useLocale()
   useEffect(() => { document.title = `${t('Политика конфиденциальности')} — ${t(profile.name)}` }, [t])
   const email = profile.email.replace(/^mailto:/, '')
-  const address = `${window.location.origin}${import.meta.env.BASE_URL}privacy`
+  // The permanent public address of the policy, the same wherever the page is opened from.
+  const address = 'https://soph-dsgn.github.io/portfolio/privacy'
 
   return (
     <Typography><div className="copyright-shell">
@@ -76,10 +77,8 @@ export function PrivacyPage() {
           <section aria-labelledby="privacy-contacts">
             <h2 id="privacy-contacts">6. Контакты Оператора</h2>
             <p>Если у вас есть вопросы по поводу обработки ваших данных или вы хотите отозвать свое согласие, вы можете связаться с Оператором по электронной почте:</p>
-            <ul>
-              <li>E-mail: <a href={profile.email} onClick={() => trackEvent('email_click', { location: 'privacy' })}>{email}</a></li>
-              <li>ФИО: Стрельченко Софья Витальевна</li>
-            </ul>
+            <p className="copyright-contact-line">E-mail: <a href={profile.email} onClick={() => trackEvent('email_click', { location: 'privacy' })}>{email}</a></p>
+            <p className="copyright-contact-line">ФИО: Стрельченко Софья Витальевна</p>
           </section>
           <section aria-labelledby="privacy-final">
             <h2 id="privacy-final">7. Заключительные положения</h2>

@@ -55,7 +55,6 @@
   "web и mobile": "Web and mobile",
   "Авторизация и состояния входа": "Authentication and sign-in states",
   "Авторские права": "Copyright",
-  "Вопросы об авторских правах": "Copyright questions",
   "Авторство (право называться автором) и право на имя являются неотчуждаемыми и непередаваемыми (ст. 1265 ГК РФ)": "Authorship and the right to attribution are inalienable and non-transferable (Article 1265 of the Russian Civil Code)",
   "Адаптация поиска и бронирования для мобильного экрана": "Adapting search and booking to mobile",
   "Адрес": "Address",
@@ -188,7 +187,6 @@
   "Данные ещё поступают": "Data is still arriving",
   "Данные рейса": "Flight details",
   "Данных достаточно?": "Enough information?",
-  "Дата последнего обновления документа: 01.10.2026": "Document last updated: 01.10.2026",
   "Даты": "Dates",
   "Дашборд": "Dashboard",
   "Дашборд для общей картины": "A dashboard for the bigger picture",
@@ -2045,5 +2043,8 @@
   "Главная страница портфолио Софьи Стрельченко": "Home page of Sophie Strelchenko's portfolio",
   "Софья Стрельченко — UX/UI & Product Designer": "Sophie Strelchenko — UX/UI & Product Designer",
   "Обезличенная статистика (Яндекс Метрика, работает, пока вы не нажали \"Отклонить\"): IP-адрес в маскированном виде, тип устройства, операционная система и браузер, страна и город, разрешение экрана, просмотренные страницы, время и дата посещения, источник перехода, клики по ссылкам и глубина прокрутки;": "Anonymous statistics (Yandex Metrica, active until you press \"Decline\"): a masked IP address, device type, operating system and browser, country and city, screen resolution, pages viewed, date and time of the visit, referral source, link clicks and scroll depth;",
-  "Запись сессий (Вебвизор Яндекс Метрики и Microsoft Clarity, только после нажатия \"Принять\"): движения курсора, клики и прокрутка в виде воспроизводимой записи визита": "Session recording (Yandex Metrica Webvisor and Microsoft Clarity, only after you press \"Accept\"): cursor movements, clicks and scrolling as a replayable recording of the visit"
+  "Запись сессий (Вебвизор Яндекс Метрики и Microsoft Clarity, только после нажатия \"Принять\"): движения курсора, клики и прокрутка в виде воспроизводимой записи визита": "Session recording (Yandex Metrica Webvisor and Microsoft Clarity, only after you press \"Accept\"): cursor movements, clicks and scrolling as a replayable recording of the visit",
+  "Дата последнего обновления: 1 октября 2026 г": "Last updated: 1 October 2026",
+  "6. Контакты": "6. Contacts",
+  "По вопросам использования материалов портфолио и авторских прав можно связаться с Автором по электронной почте:": "For questions about using the portfolio materials and copyright, you can contact the Author by email:"
 }
