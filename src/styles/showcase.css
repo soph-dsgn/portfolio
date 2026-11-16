@@ -560,7 +560,7 @@ html:has(.sc-preview[open]) { overflow: hidden; }
 .sc:has(> .sc-site-footer) { padding-bottom: 0; }
 .sc-footer-note { display: grid; gap: 6px; color: rgba(8, 8, 8, .4); font-size: 16px; line-height: 24px; }
 .sc-footer-note p { margin: 0; }
-.sc-footer-links { display: flex; flex-wrap: wrap; column-gap: 20px; row-gap: 4px; }
+.sc-footer-links { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 4px; }
 .sc-footer-legal { justify-self: start; color: inherit; text-decoration: none; transition: color .2s ease; }
 .sc-footer-legal:hover { color: var(--sc-ink); }
 .sc-footer-top {
@@ -777,3 +777,28 @@ html .privacy-banner :is(a, button):focus-visible { outline: 2px solid var(--sc-
 .sc-preview-bar { animation: none; }
   .sc-slide video { transition: none; }
 }
+
+/* ---------- Dot cursor (mouse and trackpad only) ---------- */
+html.has-dot-cursor,
+html.has-dot-cursor * { cursor: none !important; }
+.dot-cursor { position: fixed; top: 0; left: 0; z-index: 10000; pointer-events: none; opacity: 0; transition: opacity .15s; will-change: transform; }
+.dot-cursor[data-visible='true'] { opacity: 1; }
+.dot-cursor > span {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--sc-blue);
+  transition: transform .24s cubic-bezier(.34, 1.56, .64, 1), box-shadow .24s;
+}
+/* Over something clickable the dot grows slightly and gets a white ring, so it stays visible on blue */
+.dot-cursor[data-active='true'] > span { transform: scale(1.33); box-shadow: 0 0 0 1.5px #fff, 0 .75px 2.25px rgba(0, 0, 0, .25); }
+.dot-cursor[data-pressed='true'] > span { transform: scale(.8); }
+.dot-cursor[data-active='true'][data-pressed='true'] > span { transform: scale(1.1); }
+@media (prefers-reduced-motion: reduce) { .dot-cursor > span { transition: none; } }
+/* Modal dialogs live in the browser's top layer above the dot, so they keep the native cursor */
+html.has-dot-cursor dialog[open],
+html.has-dot-cursor dialog[open] * { cursor: auto !important; }
+html.has-dot-cursor dialog[open] :is(a[href], button, [role='button']) { cursor: pointer !important; }
+html.has-dot-cursor:has(dialog[open]) .dot-cursor { opacity: 0; }

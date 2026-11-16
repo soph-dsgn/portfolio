@@ -15,6 +15,7 @@ import { ShowcaseDock, ShowcaseTopBar, ShowcaseBottomFade } from './components/S
 import { CaseHeader } from './components/CaseHeader'
 import { CopyrightPage } from './pages/CopyrightPage'
 import { PrivacyPage } from './pages/PrivacyPage'
+import { DotCursor } from './components/DotCursor'
 import { useCaseScrollTracking, usePageTracking } from './hooks/useAnalyticsTracking'
 import { UISoundProvider } from './lib/uiSound'
 import { PrivacySettings } from './components/PrivacySettings'
@@ -88,6 +89,7 @@ function App() {
       </Routes></Suspense>
       <ShowcaseDock />
       <PrivacySettings banner />
+      <DotCursor />
       </UISoundProvider>
     </BrowserRouter>
   )
