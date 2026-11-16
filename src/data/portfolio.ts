@@ -149,9 +149,9 @@ export const projects: Project[] = [
     document: [],
     coverDimensions: { width: 4390, height: 3231 },
     videos: [
-      { id: 'uglycash', title: 'UglyCash', shortTitle: 'UglyCash', src: '/cases/concept/1.mp4?v=846c2ee788dc', poster: '/optimized/concepts/poster-1-1600.avif?v=5ec0b152feec', width: 2902, height: 2176 },
+      { id: 'uglycash', title: 'UglyCash', shortTitle: 'Кошелёк', src: '/cases/concept/1.mp4?v=846c2ee788dc', poster: '/optimized/concepts/poster-1-1600.avif?v=5ec0b152feec', width: 2902, height: 2176 },
       { id: 'sales-analytics', title: 'Панель аналитики продаж', shortTitle: 'Аналитика', src: '/cases/concept/2.mp4?v=5df23a1de127', width: 2902, height: 2176 },
-      { id: 'train-tickets', title: 'РЖД', shortTitle: 'РЖД', src: '/cases/concept/3.mp4?v=9ecbd1e26363', poster: '/optimized/concepts/poster-3-1600.avif?v=56004dae01e6', width: 2902, height: 2176 },
+      { id: 'train-tickets', title: 'РЖД', shortTitle: 'Билеты', src: '/cases/concept/3.mp4?v=9ecbd1e26363', poster: '/optimized/concepts/poster-3-1600.avif?v=56004dae01e6', width: 2902, height: 2176 },
       { id: 'visual-collection', title: 'Коллекция изображений', shortTitle: 'Коллекция', src: '/cases/concept/4.mp4?v=63a25aa4e851', poster: '/optimized/concepts/poster-4-1600.avif?v=3fd7acf1a716', width: 2902, height: 2176 },
       { id: 'calendar', title: 'Календарь', shortTitle: 'Календарь', src: '/cases/concept/5.mp4?v=ac25441510f7', poster: '/optimized/concepts/poster-5-1600.avif?v=e5611821ed23', width: 2902, height: 2176 },
       { id: 'energy', title: 'Приложение умного дома', shortTitle: 'Умный дом', src: '/cases/concept/6.mp4?v=6ead4bd87265', poster: '/optimized/concepts/poster-6-1600.avif?v=e4a8c5800030', width: 2902, height: 2176 },

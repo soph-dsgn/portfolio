@@ -55,8 +55,8 @@ function Hero() {
 /* ---------- UI concepts: shared data and playback ---------- */
 
 const conceptVideos = projects.find(project => project.id === 'concepts')?.videos ?? []
-/** Slider order: web concepts lead, phones follow. */
-const conceptOrder = ['sales-analytics', 'train-tickets', 'uglycash', 'energy', 'messenger', 'visual-collection', 'calendar']
+/** Slider order as the author set it. */
+const conceptOrder = ['uglycash', 'sales-analytics', 'train-tickets', 'visual-collection', 'calendar', 'energy', 'messenger']
 const conceptPosters: Record<string, string> = { 'sales-analytics': '/optimized/concepts/poster-2-960.jpg' }
 
 /** Muted looping concept preview: plays only while on screen and while the visitor has not paused it. */
@@ -99,7 +99,8 @@ function ConceptSlide({ id, onOpen }: { id: string; onOpen: () => void }) {
     {media}
     <button type="button" className="sc-slide-open" data-sound-skip aria-label={t('Открыть превью') + ': ' + title} aria-haspopup="dialog"
       onClick={event => { if (event.currentTarget.closest<HTMLElement>('.sc-slider-view')?.dataset.dragged !== 'true') onOpen() }} />
-    <figcaption>{title}</figcaption>
+    {/* The pill on the card is short so it never covers the screen; the full name stays in labels and the preview */}
+    <figcaption>{t(item.shortTitle ?? item.title)}</figcaption>
     {control}
   </figure>
 }

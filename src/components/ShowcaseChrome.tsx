@@ -72,7 +72,7 @@ export function ShowcaseFooter({ id }: { location?: string; id?: string }) {
   }
   return <footer className="sc-site-footer" id={id}>
     <div className="sc-footer-note">
-      <p>© 2026, {t('Дизайнила Софья Стрельченко')}</p>
+      <p>© 2026, {t('дизайнила Софья Стрельченко')}</p>
       <p className="sc-footer-links">
         <Link className="sc-footer-legal" to="/copyright">{t('Авторские права')}</Link>
         <Link className="sc-footer-legal" to="/privacy">{t('Политика конфиденциальности')}</Link>
