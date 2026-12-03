@@ -1,9 +1,9 @@
 let primaryFontReady: Promise<void> | undefined
 
-/** Resolve only the Onest face used by the first screen, not every document font. */
+/** Resolve only the Golos Text face used by the first screen, not every document font. */
 export function waitForPrimaryFont() {
   if (!('fonts' in document)) return Promise.resolve()
-  primaryFontReady ??= document.fonts.load('500 1em Onest', 'Софья').then(() => undefined, () => undefined)
+  primaryFontReady ??= document.fonts.load("500 1em 'Golos Text Variable'", 'Софья').then(() => undefined, () => undefined)
   return primaryFontReady
 }
 

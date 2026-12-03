@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
    (no lag), grows a little with a white ring over anything clickable or draggable, and hides when the
    pointer leaves the window. Touch screens keep their native behaviour. */
 
-const interactive = 'a[href], button, [role="button"], summary, label, .sc-sticker, .sc-slider-view, .case-inline-media-open'
+const interactive = 'a[href], button, [role="button"], summary, label, .sc-slider-view, .case-inline-media-open'
 
 export function DotCursor() {
   const root = useRef<HTMLDivElement>(null)

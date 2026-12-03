@@ -1987,8 +1987,6 @@
   "Снижение отказов на этапе выбора тура на −5%": "Tour selection abandonment decreased by −5%",
   "Бизнес хотел свой поиск и бронирование вместо виджетов Турвизора. Внешний интерфейс не давал управлять выдачей, фильтрами и страницами направлений и мешал развитию": "The business wanted its own search and booking service instead of Turvisor widgets. The external interface limited control over results, filters and destination pages, making growth harder",
   "Связала поиск, фильтры, выбор и оформление тура. Продумала карточки, страницы направлений и управление контентом, подготовила адаптивные макеты, компоненты и спецификации": "I connected search, filters, selection and booking. I worked through tour cards, destination pages and content management, then prepared responsive designs, components and specifications",
-  "Стикер": "Sticker",
-  "Перетащите стикер мышью или двигайте стрелками": "Drag the sticker or move it with the arrow keys",
   "Мой рабочий лор": "My work lore",
   "скоро": "coming soon",
   "Телеграм": "Telegram",
@@ -2047,5 +2045,6 @@
   "Дата последнего обновления: 1 октября 2026 г": "Last updated: 1 October 2026",
   "6. Контакты": "6. Contacts",
   "По вопросам использования материалов портфолио и авторских прав можно связаться с Автором по электронной почте:": "For questions about using the portfolio materials and copyright, you can contact the Author by email:",
-  "Билеты": "Tickets"
+  "Билеты": "Tickets",
+  "Упомянутые сервисы": "Services mentioned"
 }

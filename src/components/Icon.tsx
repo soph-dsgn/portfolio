@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { ArrowIcon } from './ArrowIcon'
 
 export type IconName =
@@ -27,6 +28,7 @@ export type IconName =
   | 'menu'
   | 'close'
   | 'arrow-left'
+  | 'sparkle'
 
 // Rounded, filled silhouettes share a single optical size.
 const paths: Record<Exclude<IconName, 'external' | 'arrow-up-right'>, string> = {
@@ -61,6 +63,19 @@ const paths: Record<Exclude<IconName, 'external' | 'arrow-up-right'>, string> = 
   menu: 'M4 6.5h16M4 12h16M4 17.5h16',
   close: 'M5 5l14 14M19 5 5 19',
   'arrow-left': 'M19 12H5m0 0 6-6m-6 6 6 6',
+  sparkle: 'M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10Z',
+}
+
+/** A filled glyph painted with a two-stop gradient (--glyph-a → --glyph-b), sized 1em to sit inside a line of text. */
+export function GradientIcon({ name, className = '' }: { name: Exclude<IconName, 'external' | 'arrow-up-right' | 'menu' | 'close' | 'arrow-left'>; className?: string }) {
+  const id = useId()
+  return <svg className={`sc-gradient-glyph ${className}`} width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style={{ stopColor: 'var(--glyph-a, #ffa6ec)' }} />
+      <stop offset="1" style={{ stopColor: 'var(--glyph-b, #b28cff)' }} />
+    </linearGradient></defs>
+    <path fillRule="evenodd" clipRule="evenodd" d={paths[name]} fill={`url(#${id})`} />
+  </svg>
 }
 
 export function Icon({

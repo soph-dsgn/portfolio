@@ -8,7 +8,9 @@ import { Icon } from '../components/Icon'
 import { ShowcaseFooter, ShowcaseSettings } from '../components/ShowcaseChrome'
 import { CaseCard } from '../components/ShowcaseCase'
 import { showcaseCases } from '../data/showcaseCases'
-import { HeroStickers } from '../components/HeroStickers'
+import { GlowIcon } from '../components/GlowIcon'
+import { accentLastWord, accentMetrics, accentTerms } from '../lib/textAccent'
+import { GradientIcon } from '../components/Icon'
 import { useUISound } from '../lib/soundContext'
 
 const ease = [0.22, 1, 0.36, 1] as const
@@ -24,7 +26,7 @@ function Reveal({ children, delay = 0, className }: { children: ReactNode; delay
 /* ---------- Hero ---------- */
 
 /** Waist-up photo with the background removed (cut out of the studio shot). */
-const portrait = { src: '/optimized/home/avatar-photo-760.webp', srcSet: '/optimized/home/avatar-photo-380.webp 380w, /optimized/home/avatar-photo-760.webp 760w', width: 760, height: 813 }
+const portrait = { src: '/optimized/home/avatar-640.webp', srcSet: '/optimized/home/avatar-640.webp 640w', width: 640, height: 800 }
 
 function Hero() {
   const { t } = useLocale()
@@ -32,7 +34,6 @@ function Hero() {
   const tags = ['Moscow based', 'FinTech & B2B', '4px enjoyer']
   return <section className="sc-hero" aria-labelledby="sc-title">
     <div className="sc-stage">
-      <HeroStickers />
       <span className="sc-portrait-hit" aria-hidden="true" onClick={() => setBounce(value => value + 1)} />
       <img key={bounce} className={`sc-portrait${bounce ? ' is-bouncing' : ''}`} src={asset(portrait.src)}
         srcSet={portrait.srcSet.split(', ').map(item => { const [path, width] = item.split(' '); return `${asset(path)} ${width}` }).join(', ')}
@@ -46,7 +47,7 @@ function Hero() {
       </h1>
       <ul className="sc-tags">
         {tags.map((tag, index) => <li className="sc-tag" key={tag} style={{ '--d': `${1.85 + index * 0.06}s` } as CSSProperties}>{tag}</li>)}
-        <li className="sc-tag sc-tag--accent" style={{ '--d': '2.03s' } as CSSProperties}>{t('Готова к классным офферам')}</li>
+        <li className="sc-tag" style={{ '--d': '2.03s' } as CSSProperties}>{t('Готова к классным офферам')}</li>
       </ul>
     </div>
   </section>
@@ -321,20 +322,32 @@ function ExperienceGrid() {
   // `perProject` picks which real results each project shows (a count, or exact indices),
   // so the three columns fill evenly and no two neighbouring lines repeat the same metric.
   const job = (item: Experience, perProject: (number | number[])[]) => <ExperienceCard item={item}>
-    {item.summary && <p>{t(item.summary)}</p>}
+    {item.summary && <p>{accentTerms(t(item.summary), caseBrands.map(entry => entry.brand), brandInline)}</p>}
     {item.projects && <ul>{item.projects.flatMap((project, index) => {
       const pick = perProject[index] ?? 1
       return Array.isArray(pick) ? pick.map(i => project.results[i]).filter(Boolean) : project.results.slice(0, pick)
-    }).map(result => <li key={result}>{t(result)}</li>)}</ul>}
+    }).map(result => <li key={result}>{accentMetrics(t(result), 'sc-holo-text')}</li>)}</ul>}
   </ExperienceCard>
-  return <section className="sc-experience" aria-labelledby="sc-experience">
-    <h2 className="sc-section-title" id="sc-experience">{t('Мой рабочий лор')}</h2>
+  return <>
+    <div className="sc-halo" aria-hidden="true" />
+    <section className="sc-experience sc-block" aria-labelledby="sc-experience">
+    <h2 className="sc-section-title" id="sc-experience">{accentLastWord(t('Мой рабочий лор'), <GradientIcon name="sparkle" />)}</h2>
     <div className="sc-columns">
       <div className="sc-column">{job(yukki, [2, 1])}<ExperienceCard item={contented} study /></div>
       <div className="sc-column">{job(makeDifference, [[0, 1, 3], 3, 3])}</div>
       <div className="sc-column">{job(sky, [1, 1, 1])}<ExperienceCard item={formFactor} study /></div>
     </div>
   </section>
+  </>
+}
+
+/** Case products named in the experience copy: tile in the case colours plus the gradient name, as in the case titles. */
+const caseBrands = Object.values(showcaseCases)
+function brandInline(brand: string) {
+  const item = caseBrands.find(entry => entry.brand === brand)
+  if (!item) return brand
+  return <span className="sc-case-brand-group" style={{ '--case-a': item.accent[0], '--case-b': item.accent[1] } as CSSProperties}>
+    <GlowIcon name={item.icon} tone="case" /><span className="sc-case-brand">{brand}</span></span>
 }
 
 export function ShowcaseHome() {

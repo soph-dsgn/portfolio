@@ -3,7 +3,7 @@ import { useLocale } from '../i18n/locale'
 import { useMotionSystem } from '../lib/motion'
 import { useEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { profile } from '../data/portfolio'
 import { caseProjects as projects } from '../data/caseProjects'
@@ -23,13 +23,40 @@ import { CaseCard } from '../components/ShowcaseCase'
 import { CaseSectionRail } from '../components/CaseSectionRail'
 import { ShowcaseVisual } from '../components/ShowcaseVisual'
 import { showcaseCases } from '../data/showcaseCases'
+import { brandsIn } from '../data/caseBrands'
+import { accentsIn } from '../data/caseAccents'
+import { CaseAccentText } from '../components/CaseAccentText'
+import type { CaseBrand } from '../data/caseBrands'
 import '../styles/caseEditorial.css'
 import '../styles/caseShowcase.css'
 
 // Cases use the home-page visual language: case-card header, numbered sections, diagrams as cards and pills.
 const isShowcaseCase = (projectId: string): projectId is keyof typeof showcaseCases => projectId in showcaseCases
 
-function CaseNodeView({ node }: { node: CaseNode }) {
+/** Logo tiles for the services a paragraph names: the reader sees what was compared or used, not only reads it. */
+function CaseBrandRow({ brands }: { brands: CaseBrand[] }) {
+  if (!brands.length) return null
+  return <ul className="case-brands" role="list" aria-label="Упомянутые сервисы">
+    {brands.map(brand => <li key={brand.label} className={`case-brand${brand.full ? ' case-brand--full' : ''}`}
+      style={brand.tile ? { background: brand.tile } : undefined} title={brand.label}>
+      <img src={brand.src} alt={brand.label} width="48" height="48" loading="lazy" decoding="async" />
+    </li>)}
+  </ul>
+}
+
+function CaseNodeView({ node, brands, projectId }: { node: CaseNode; brands: CaseBrand[]; projectId: string }) {
+  return <><CaseNodeBody node={node} projectId={projectId} /><CaseBrandRow brands={brands} /></>
+}
+
+const nodeText = (node: CaseNode) => node.kind === 'list' ? node.items.join(' ') : node.text
+
+/** Logo rows per node; a row whose logos all come again in a later row of the section is left to that later one. */
+function brandRows(nodes: CaseNode[]) {
+  const rows = nodes.map(node => node.kind === 'heading' ? [] : brandsIn(nodeText(node)))
+  return rows.map((row, index) => rows.slice(index + 1).some(later => row.every(brand => later.includes(brand))) ? [] : row)
+}
+
+function CaseNodeBody({ node, projectId }: { node: CaseNode; projectId: string }) {
   if (node.kind === 'heading') {
     const className = /^(Проблема|Решение|Результат)$/.test(node.text.trim()) ? 'case-outcome-label' : undefined
     const id = node.text.startsWith('Рефлексия') ? 'reflection' : undefined
@@ -39,7 +66,7 @@ function CaseNodeView({ node }: { node: CaseNode }) {
     const List = node.ordered ? 'ol' : 'ul'
     return (
       <List className={node.ordered ? 'step-list' : 'star-list'} role="list">
-        {node.items.map((item, index) => <li key={index}><InlineArrows text={withoutFinalPeriod(item)} /></li>)}
+        {node.items.map((item, index) => <li key={index}><CaseAccentText text={withoutFinalPeriod(item)} accents={accentsIn(projectId, item)} /></li>)}
       </List>
     )
   }
@@ -49,7 +76,7 @@ function CaseNodeView({ node }: { node: CaseNode }) {
     <strong><InlineArrows text={text.slice(0, audienceLead)} /></strong>
     <span><InlineArrows text={text.slice(audienceLead)} /></span>
   </p>
-  return <p className={isNarrativeLead(node) ? 'case-narrative-lead' : undefined}><InlineArrows text={text} /></p>
+  return <p className={isNarrativeLead(node) ? 'case-narrative-lead' : undefined}><CaseAccentText text={text} accents={accentsIn(projectId, text)} /></p>
 }
 
 function splitResult(text: string) {
@@ -80,13 +107,15 @@ function CaseResults({ items }: { items: string[] }) {
 function CaseDocumentNodes({ nodes, projectId, groupId }: { nodes: CaseNode[]; projectId: string; groupId: string }) {
   let textNodes: CaseNode[] = []
   let blockIndex = 0
+  const rows = brandRows(nodes)
+  const brands = new Map(nodes.map((node, index) => [node, rows[index]]))
   const blocks: { content: ReactNode; nodes?: CaseNode[]; visual?: CaseVisualSpec; key: string }[] = []
   const flushText = () => {
     if (!textNodes.length) return
     const current = textNodes
     textNodes = []
     const key = `text-${blockIndex++}`
-    blocks.push({ nodes: current, key, content: current.map((node, index) => <CaseNodeView node={node} key={index} />) })
+    blocks.push({ nodes: current, key, content: current.map((node, index) => <CaseNodeView node={node} brands={brands.get(node) ?? []} projectId={projectId} key={index} />) })
   }
   nodes.forEach((node) => {
     if (groupId === 'final' && node.kind === 'list' && blockIndex === 0 && textNodes.length === 0) {
@@ -100,7 +129,7 @@ function CaseDocumentNodes({ nodes, projectId, groupId }: { nodes: CaseNode[]; p
     }
     if (node.kind === 'heading' && textNodes.some(node => node.kind !== 'heading')) flushText()
     textNodes.push(node)
-    const text = node.kind === 'list' ? node.items.join(' ') : node.text
+    const text = nodeText(node)
     for (const visual of visualsAfter(projectId, groupId, text)) {
       flushText()
       blocks.push({ key: visual.id, visual, content: <ShowcaseVisual visual={visual} /> })
@@ -149,7 +178,8 @@ export function ProjectPage() {
     )
 
   return (
-    <Typography><div className="case-shell case-shell--editorial" key={project.id}>
+    <Typography><div className="case-shell case-shell--editorial" key={project.id}
+      style={{ '--case-a': showcaseCases[project.id].accent[0], '--case-b': showcaseCases[project.id].accent[1] } as CSSProperties}>
       <main className="case-main" id="main-content" tabIndex={-1}>
         <motion.div {...portalEntry} className="scc-header" id="overview">
           <CaseCard item={showcaseCases[project.id]} page />

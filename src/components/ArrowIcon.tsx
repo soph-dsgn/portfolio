@@ -75,7 +75,12 @@ export function ArrowIcon({ direction = 'right', decorative = false, className =
 
 export function InlineArrows({ text }: { text: string }) {
   const { t } = useLocale()
-  return bindShortWords(t(text)).split(/([→←↑↓↗])/g).map((part, index) => {
+  return <ArrowText text={bindShortWords(t(text))} />
+}
+
+/** Already translated copy with its arrow characters drawn as inline arrows. */
+export function ArrowText({ text }: { text: string }) {
+  return text.split(/([→←↑↓↗])/g).map((part, index) => {
     const direction = directionByCharacter[part]
     return <Fragment key={index}>{direction ? <ArrowIcon direction={direction} className="arrow-icon--inline" /> : part}</Fragment>
   })

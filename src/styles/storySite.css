@@ -1,30 +1,31 @@
-/* Site-wide reference system: one 598px reading column, white paper, Manrope 14/22.
+/* Site-wide reference system: one 598px reading column, white paper, Golos Text 14/22.
    Loaded last so these tokens replace the earlier dark/large-type defaults on every
    route; the editorial and case components keep their structure and read the tokens. */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --surface-page: #fff;
-  --surface-primary: #fff;
-  --surface-secondary: #f7f7f7;
-  --surface-tertiary: #efefef;
-  --text-primary: #1a1a1a;
-  --text-secondary: #6b6b6b;
-  --text-tertiary: #999;
-  --text-disabled: #bbb;
-  --border-subtle: #ececec;
-  --accent-primary: #1a1a1a;
-  --accent-ink: #fff;
+  /* Mapped onto the showcase tokens (showcase.css), so one dark palette drives every route */
+  --surface-page: var(--sc-bg);
+  --surface-primary: var(--sc-bg);
+  --surface-secondary: var(--sc-card);
+  --surface-tertiary: var(--sc-raised);
+  --text-primary: var(--sc-ink);
+  --text-secondary: rgb(var(--sc-ink-rgb) / .64);
+  --text-tertiary: rgb(var(--sc-ink-rgb) / .5);
+  --text-disabled: rgb(var(--sc-ink-rgb) / .32);
+  --border-subtle: rgb(var(--sc-ink-rgb) / .1);
+  --accent-primary: var(--sc-ink);
+  --accent-ink: var(--sc-on-ink);
   --color-dark: var(--text-primary);
   --color-action: var(--text-primary);
-  --story-body: #3d3d3d;
-  --story-muted: #999;
-  --story-label: #6b6b6b;
-  --story-rule: #ececec;
-  --story-underline: #c8c8c8;
+  --story-body: rgb(var(--sc-ink-rgb) / .72);
+  --story-muted: rgb(var(--sc-ink-rgb) / .5);
+  --story-label: rgb(var(--sc-ink-rgb) / .64);
+  --story-rule: rgb(var(--sc-ink-rgb) / .1);
+  --story-underline: rgb(var(--sc-ink-rgb) / .3);
   --story-width: 598px;
 
-  --font-sans: 'Manrope Variable', 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Golos Text Variable', sans-serif;
   --type-display-size: 24px;
   --type-display-weight: 480;
   --type-display-leading: 32px;
@@ -84,7 +85,7 @@
 }
 @media (max-width: 640px) { :root { --page-gutter: 16px; } }
 
-html, body { background: #fff; }
+html, body { background: var(--sc-bg); }
 html { scroll-padding-top: 24px; }
 body { color: var(--text-primary); font-family: var(--font-sans); font-size: 14px; font-weight: 400; line-height: 22px; }
 
@@ -108,9 +109,9 @@ body { color: var(--text-primary); font-family: var(--font-sans); font-size: 14p
 .privacy-settings { margin-top: 40px; padding: 24px; border-radius: 16px; background: var(--surface-secondary); }
 .privacy-settings h2 { font-size: 14px; font-weight: 560; line-height: 22px; margin: 0 0 8px; }
 .privacy-settings p, .privacy-banner p { color: var(--story-body); font-size: 14px; line-height: 22px; }
-.privacy-banner { border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 8px 24px rgb(0 0 0 / .08); border: 1px solid var(--story-rule); }
-.privacy-actions button { min-height: 36px; border-radius: 999px; border-color: var(--story-rule); background: #fff; font-size: 13px; }
-.privacy-actions button:is(:hover, [aria-pressed="true"]) { background: var(--text-primary); color: #fff; border-color: var(--text-primary); }
+.privacy-banner { border-radius: 16px; background: var(--sc-raised); box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 8px 24px rgb(0 0 0 / .08); border: 1px solid var(--story-rule); }
+.privacy-actions button { min-height: 36px; border-radius: 999px; border-color: var(--story-rule); background: var(--sc-raised); font-size: 13px; }
+.privacy-actions button:is(:hover, [aria-pressed="true"]) { background: var(--text-primary); color: var(--sc-on-ink); border-color: var(--text-primary); }
 
 /* ---------- Cases: read like a note ---------- */
 html .case-shell { margin-top: 0; }

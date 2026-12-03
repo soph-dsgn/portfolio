@@ -7,14 +7,14 @@
   --page-max-width: var(--W);
   --page-gutter: 16px;
   --case-content-width: var(--W);
-  --text-primary: #080808;
-  --color-text: #080808;
-  --story-body: rgba(8, 8, 8, .6);
-  --story-label: rgba(8, 8, 8, .5);
-  --story-muted: rgba(8, 8, 8, .45);
-  --story-rule: rgba(8, 8, 8, .08);
-  --surface-secondary: #f5f5f5;
-  --sc-surface: #f5f5f5;
+  --text-primary: var(--sc-ink);
+  --color-text: var(--sc-ink);
+  --story-body: rgb(var(--sc-ink-rgb) / .68);
+  --story-label: rgb(var(--sc-ink-rgb) / .55);
+  --story-muted: rgb(var(--sc-ink-rgb) / .5);
+  --story-rule: rgb(var(--sc-ink-rgb) / .1);
+  --surface-secondary: var(--sc-card);
+  --sc-surface: var(--sc-card);
 
   --type-display-size: calc(32 * var(--u));
   --type-display-weight: 500;
@@ -76,12 +76,12 @@ body { font-size: var(--fs-body); line-height: var(--lh-body); }
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: rgba(8, 8, 8, .05);
+  background: var(--sc-raised);
   color: var(--sc-ink);
   text-decoration: none;
   transition: background-color .25s var(--sc-ease);
 }
-.sc-back:hover { background: rgba(8, 8, 8, .09); }
+.sc-back:hover { background: var(--sc-raised-2); }
 .sc-back:focus-visible { outline: 2px solid var(--sc-blue); outline-offset: 3px; }
 .sc-back svg { width: 20px; height: 20px; }
 
@@ -110,12 +110,12 @@ html .case-shell--editorial .case-audience-intro > strong { margin: calc(24 * va
 html .case-shell--editorial .case-editorial-text p.case-narrative-lead:not(:first-child) { margin-top: calc(28 * var(--u)); }
 html .case-shell--editorial .case-editorial-text li + li { margin-top: calc(10 * var(--u)); }
 
-/* Visuals sit on white inside the grey section card */
-html .case-shell--editorial .case-document-section :is(.case-visual, .case-results) { --case-v-surface: #fff; }
+/* Visuals sit on a raised surface inside the section card */
+html .case-shell--editorial .case-document-section :is(.case-visual, .case-results) { --case-v-surface: var(--sc-raised); }
 html .case-shell--editorial :is(.case-image-frame, .case-inline-media-item) :is(img, picture) { border-radius: var(--r-l); }
 
 html .case-shell--editorial .case-results { gap: calc(16 * var(--u)); }
-html .case-shell--editorial .case-results > div { min-height: 0; padding: calc(36 * var(--u)) calc(32 * var(--u)); border-radius: var(--r-l); background: #fff; }
+html .case-shell--editorial .case-results > div { min-height: 0; padding: calc(36 * var(--u)) calc(32 * var(--u)); border-radius: var(--r-l); background: var(--sc-raised); }
 html .case-shell--editorial .case-results dt { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 500; letter-spacing: 0; }
 html .case-shell--editorial .case-results dd { margin-top: calc(10 * var(--u)); color: var(--sc-muted); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: 500; }
 /* Same step as between case sections: the last section ends, the footer row follows */
@@ -133,15 +133,15 @@ html .case-shell > .sc-site-footer { margin-top: calc(97 * var(--u)); }
 .copyright-intro { display: grid; gap: calc(16 * var(--u)); }
 .copyright-document h1 { max-width: none; margin: 0; font-size: var(--fs-display); line-height: var(--lh-display); font-weight: 500; letter-spacing: -.01em; text-wrap: balance; }
 .copyright-document h2 { margin: 0 0 calc(22 * var(--u)); font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 500; }
-.copyright-document :is(p, li) { max-width: none; margin: 0; color: rgba(8, 8, 8, .64); font-size: var(--fs-body); line-height: var(--lh-body); }
+.copyright-document :is(p, li) { max-width: none; margin: 0; color: rgb(var(--sc-ink-rgb) / .64); font-size: var(--fs-body); line-height: var(--lh-body); }
 html .copyright-document section > * + * { margin-top: calc(20 * var(--u)); }
 html .copyright-document section > h2 + * { margin-top: 0; }
 .copyright-document ul { display: grid; gap: calc(10 * var(--u)); padding-left: calc(24 * var(--u)); }
-.copyright-document a { color: var(--sc-ink); text-decoration: underline; text-decoration-color: rgba(8, 8, 8, .25); text-underline-offset: 3px; }
+.copyright-document a { color: var(--sc-ink); text-decoration: underline; text-decoration-color: rgb(var(--sc-ink-rgb) / .25); text-underline-offset: 3px; }
 .copyright-document a:hover { text-decoration-color: currentColor; }
-.copyright-meta { display: grid; gap: calc(20 * var(--u)); padding-top: calc(40 * var(--u)); border-top: 1px solid rgba(8, 8, 8, .1); }
+.copyright-meta { display: grid; gap: calc(20 * var(--u)); padding-top: calc(40 * var(--u)); border-top: 1px solid rgb(var(--sc-ink-rgb) / .1); }
 .copyright-contact,
-.copyright-updated { margin: 0; font-style: normal; color: rgba(8, 8, 8, .64); font-size: var(--fs-body); line-height: var(--lh-body); }
+.copyright-updated { margin: 0; font-style: normal; color: rgb(var(--sc-ink-rgb) / .64); font-size: var(--fs-body); line-height: var(--lh-body); }
 .copyright-intro .copyright-updated { color: var(--sc-muted); font-size: var(--fs-caption); line-height: var(--lh-caption); }
 /* Older document rules still set list spacing and a caption-size date; the document rhythm above wins */
 .copyright-document li + li { margin-top: 0; }
@@ -150,8 +150,8 @@ html .copyright-document section > h2 + * { margin-top: 0; }
 .privacy-settings { margin-top: calc(72 * var(--u)); padding: calc(50 * var(--u)) calc(60 * var(--u)); border-radius: var(--r-xl); background: var(--sc-surface); }
 .privacy-settings h2 { margin: 0 0 calc(12 * var(--u)); font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 500; }
 .privacy-settings p { max-width: none; font-size: var(--fs-small); line-height: var(--lh-small); }
-.privacy-actions button { min-height: calc(56 * var(--u)); padding-inline: calc(24 * var(--u)); border: 0; background: rgba(8, 8, 8, .06); font-size: var(--fs-small); font-weight: 500; }
-.privacy-actions button:is(:hover, [aria-pressed="true"]) { background: var(--sc-ink); color: #fff; }
+.privacy-actions button { min-height: calc(56 * var(--u)); padding-inline: calc(24 * var(--u)); border: 0; background: var(--sc-raised-2); font-size: var(--fs-small); font-weight: 500; }
+.privacy-actions button:is(:hover, [aria-pressed="true"]) { background: var(--sc-ink); color: var(--sc-on-ink); }
 
 .not-found {
   width: var(--W);
@@ -171,7 +171,7 @@ html .copyright-document section > h2 + * { margin-top: 0; }
   padding: 0 calc(26 * var(--u));
   border-radius: 999px;
   background: var(--sc-ink);
-  color: #fff;
+  color: var(--sc-on-ink);
   font-size: var(--fs-small);
   font-weight: 500;
   text-decoration: none;
@@ -247,8 +247,8 @@ html .copyright-document section > h2 + * { margin-top: 0; }
 }
 
 /* Policy page: the current analytics choice as one line of the document, the action as an inline link */
-.copyright-document .privacy-inline { margin: 0; padding-top: calc(32 * var(--u)); border-top: 1px solid rgba(8, 8, 8, .1); color: rgba(8, 8, 8, .64); font-size: var(--fs-body); line-height: var(--lh-body); }
-.privacy-inline button { padding: 0; border: 0; background: none; color: var(--sc-ink); font: inherit; text-decoration: underline; text-decoration-color: rgba(8, 8, 8, .25); text-underline-offset: 3px; cursor: pointer; }
+.copyright-document .privacy-inline { margin: 0; padding-top: calc(32 * var(--u)); border-top: 1px solid rgb(var(--sc-ink-rgb) / .1); color: rgb(var(--sc-ink-rgb) / .64); font-size: var(--fs-body); line-height: var(--lh-body); }
+.privacy-inline button { padding: 0; border: 0; background: none; color: var(--sc-ink); font: inherit; text-decoration: underline; text-decoration-color: rgb(var(--sc-ink-rgb) / .25); text-underline-offset: 3px; cursor: pointer; }
 .privacy-inline button:hover { text-decoration-color: currentColor; }
 .privacy-inline button:focus-visible { outline: 2px solid var(--sc-blue); outline-offset: 2px; border-radius: 4px; }
 /* Contact lines in documents sit tight together, without list bullets */

@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useLocale } from '../i18n/locale'
 import { trackEvent } from '../lib/analytics'
 import { publicAsset } from '../lib/publicAsset'
 import type { ShowcaseCase } from '../data/showcaseCases'
+import { GlowIcon } from './GlowIcon'
+import { accentMetrics } from '../lib/textAccent'
 
 const asset = (path: string) => publicAsset(path)
 
@@ -19,6 +21,14 @@ export function Pills({ rows }: { rows: ReactNode[][] }) {
   </div>)}</div>
 }
 
+/** The product name inside a title, painted with the case light and led by its gradient tile; the rest stays plain. */
+function withBrand(title: string, item: ShowcaseCase): ReactNode {
+  const at = title.indexOf(item.brand)
+  if (at < 0) return title
+  return <>{title.slice(0, at)}<span className="sc-case-brand-group"><GlowIcon name={item.icon} tone="case" />
+    <span className="sc-case-brand">{item.brand}</span></span>{title.slice(at + item.brand.length)}</>
+}
+
 /* ---------- Case card (1360 × 580): one component, cases described as data ---------- */
 
 export function CaseCard({ item, page = false }: { item: ShowcaseCase; page?: boolean }) {
@@ -29,14 +39,15 @@ export function CaseCard({ item, page = false }: { item: ShowcaseCase; page?: bo
   // On the case page itself the card is the page header: an h1 without a self-link.
   const Heading = page ? 'h1' : 'h2'
   const Root = page ? 'header' : 'section'
-  return <Root className={`sc-case${item.art.wide ? ' sc-case--wide-art' : ''}${page ? ' sc-case--page' : ''}`} aria-labelledby={`sc-${item.id}`}>
+  const light = { '--case-a': item.accent[0], '--case-b': item.accent[1] } as CSSProperties
+  const card = <Root className={`sc-case${item.art.wide ? ' sc-case--wide-art' : ''}${page ? ' sc-case--page' : ''}`} style={light} aria-labelledby={`sc-${item.id}`}>
     <div className="sc-case-body">
-      <Heading className="sc-case-title" id={`sc-${item.id}`}>{page ? t(item.title) : <Link to={to} onClick={open}>{t(item.homeTitle ?? item.title)}</Link>}</Heading>
+      <Heading className="sc-case-title" id={`sc-${item.id}`}>{page ? withBrand(t(item.title), item) : <Link to={to} onClick={open}>{withBrand(t(item.homeTitle ?? item.title), item)}</Link>}</Heading>
       <ul className="sc-list">{(page ? item.points : item.homePoints ?? item.points).map(point => <li key={point}><Check />{t(point)}</li>)}</ul>
       {/* Metrics stay on the home card; inside the case the header lists role, platform and niche instead. */}
       {!page && <Pills rows={item.pills.map(row => row.map(pill => typeof pill === 'string'
-        ? t(pill)
-        : <>{t(pill.text)} <span>{t(pill.note)}</span></>))} />}
+        ? accentMetrics(t(pill), 'sc-metric-badge')
+        : <>{accentMetrics(t(pill.text), 'sc-metric-badge')} <span>{t(pill.note)}</span></>))} />}
     </div>
     {page
       ? <div className="sc-case-art" aria-hidden="true"><img src={art(1280)} srcSet={`${art(640)} 640w, ${art(1280)} 1280w`}
@@ -46,5 +57,11 @@ export function CaseCard({ item, page = false }: { item: ShowcaseCase; page?: bo
           width={item.art.width} height={item.art.height} alt="" loading="lazy" decoding="async" />
       </Link>}
   </Root>
+  if (page) return card
+  // Holographic light spilling out under the block's bottom edge; a sibling, because the card clips its own art.
+  return <>
+    <div className="sc-halo" style={light} aria-hidden="true" />
+    {card}
+  </>
 }
 
