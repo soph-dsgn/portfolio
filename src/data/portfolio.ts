@@ -83,7 +83,7 @@ export const education: Experience[] = [
 // Keep the editorial order: design, research, collaboration, then AI.
 export const toolLogos = [
   { id: 'figma', label: 'Figma', src: '/icons/tools/figma.svg' },
-  { id: 'protopie', label: 'ProtoPie', src: '/icons/tools/protopie.svg' },
+  { id: 'protopie', label: 'ProtoPie', src: '/icons/tools/protopie-mark.svg' },
   { id: 'principle', label: 'Principle', src: '/icons/tools/principle-app-2.svg' },
   { id: 'miro', label: 'Miro', src: '/icons/tools/miro.svg' },
   { id: 'yandex-metrica', label: 'Яндекс Метрика', src: '/icons/tools/yandex-metrica.svg' },
@@ -91,9 +91,9 @@ export const toolLogos = [
   { id: 'notion', label: 'Notion', src: '/icons/tools/notion.svg' },
   { id: 'jira', label: 'Jira', src: '/icons/tools/jira-3.svg' },
   { id: 'confluence', label: 'Confluence', src: '/icons/tools/Confluence.svg' },
-  { id: 'chatgpt', label: 'ChatGPT', src: '/icons/tools/chatgpt.svg' },
-  { id: 'claude', label: 'Claude', src: '/icons/tools/claude.svg' },
-  { id: 'cursor', label: 'Cursor', src: '/icons/tools/cursor.svg' },
+  { id: 'chatgpt', label: 'ChatGPT', src: '/icons/tools/chatgpt.svg', ai: true },
+  { id: 'claude', label: 'Claude', src: '/icons/tools/claude.svg', ai: true },
+  { id: 'cursor', label: 'Cursor', src: '/icons/tools/cursor.svg', ai: true },
 ].map((tool) => ({ ...tool, src: publicAsset(tool.src) }))
 
 export type CaseBlock = {

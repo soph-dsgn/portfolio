@@ -1,11 +1,13 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { motion, useTransform } from 'framer-motion'
 import { useLocale } from '../i18n/locale'
 import { trackEvent } from '../lib/analytics'
 import { publicAsset } from '../lib/publicAsset'
 import type { ShowcaseCase } from '../data/showcaseCases'
-import { GlowIcon } from './GlowIcon'
 import { accentMetrics } from '../lib/textAccent'
+import { popIn, usePointerLean, usePointerMotion } from '../lib/pointerMotion'
+import { RiseText } from './Motion'
 
 const asset = (path: string) => publicAsset(path)
 
@@ -15,53 +17,89 @@ export function Check() {
   </svg>
 }
 
-export function Pills({ rows }: { rows: ReactNode[][] }) {
-  return <div className="sc-pills">{rows.map((row, index) => <div className="sc-pill-row" key={index}>
-    {row.map((pill, pillIndex) => <span className="sc-pill" key={pillIndex}>{pill}</span>)}
-  </div>)}</div>
+/** The tile leans toward the cursor in 3D and its art drifts the other way, a touch of depth. */
+function useTileLean() {
+  const active = usePointerMotion()
+  const { x, y, handlers } = usePointerLean()
+  const rotateX = useTransform(y, value => value * -7)
+  const rotateY = useTransform(x, value => value * 7)
+  const artX = useTransform(x, value => value * -14)
+  const artY = useTransform(y, value => value * -14)
+  return active
+    ? { style: { rotateX, rotateY, transformPerspective: 1100 }, handlers, art: { style: { x: artX, y: artY } } }
+    : { style: {}, handlers: {}, art: {} }
 }
 
-/** The product name inside a title, painted with the case light and led by its gradient tile; the rest stays plain. */
-function withBrand(title: string, item: ShowcaseCase): ReactNode {
-  const at = title.indexOf(item.brand)
-  if (at < 0) return title
-  return <>{title.slice(0, at)}<span className="sc-case-brand-group"><GlowIcon name={item.icon} tone="case" />
-    <span className="sc-case-brand">{item.brand}</span></span>{title.slice(at + item.brand.length)}</>
-}
+/* ---------- Home tile: name and year, the art on a case-coloured panel, one headline metric ---------- */
 
-/* ---------- Case card (1360 × 580): one component, cases described as data ---------- */
-
-export function CaseCard({ item, page = false }: { item: ShowcaseCase; page?: boolean }) {
+export function CaseTile({ item }: { item: ShowcaseCase }) {
   const { t } = useLocale()
   const to = `/projects/${item.id}`
   const open = () => trackEvent('project_open', { project: item.id, location: 'home' })
-  const art = (width: number) => asset(`/optimized/home/${item.art.stem}-${width}.webp`)
-  // On the case page itself the card is the page header: an h1 without a self-link.
-  const Heading = page ? 'h1' : 'h2'
-  const Root = page ? 'header' : 'section'
+  // The tile shows its own cover when the case has one, otherwise the case header art
+  const picture = item.tile ? { ...item.tile, cover: true, wide: false } : item.art
+  const art = (width: number) => asset(`/optimized/home/${picture.stem}-${width}.webp`)
+  const metric = item.tileMetric ?? item.pills[0]?.[0]
   const light = { '--case-a': item.accent[0], '--case-b': item.accent[1] } as CSSProperties
-  const card = <Root className={`sc-case${item.art.wide ? ' sc-case--wide-art' : ''}${page ? ' sc-case--page' : ''}`} style={light} aria-labelledby={`sc-${item.id}`}>
-    <div className="sc-case-body">
-      <Heading className="sc-case-title" id={`sc-${item.id}`}>{page ? withBrand(t(item.title), item) : <Link to={to} onClick={open}>{withBrand(t(item.homeTitle ?? item.title), item)}</Link>}</Heading>
-      <ul className="sc-list">{(page ? item.points : item.homePoints ?? item.points).map(point => <li key={point}><Check />{t(point)}</li>)}</ul>
-      {/* Metrics stay on the home card; inside the case the header lists role, platform and niche instead. */}
-      {!page && <Pills rows={item.pills.map(row => row.map(pill => typeof pill === 'string'
-        ? accentMetrics(t(pill), 'sc-metric-badge')
-        : <>{accentMetrics(t(pill.text), 'sc-metric-badge')} <span>{t(pill.note)}</span></>))} />}
+  const lean = useTileLean()
+  return <motion.article className={`sc-tile${picture.wide ? ' sc-tile--wide-art' : ''}${picture.cover ? ' sc-tile--cover-art' : ''}`} aria-labelledby={`sc-${item.id}`} {...lean.handlers} style={{ ...light, ...lean.style }}>
+    <header className="sc-tile-head">
+      <img className="sc-tile-logo" src={item.company.logo} alt={item.company.name} width="32" height="32" decoding="async" />
+      {/* The link stretches over the whole tile, so the card opens from anywhere */}
+      <h2 id={`sc-${item.id}`}><Link to={to} onClick={open}>{item.brand}</Link></h2>
+      <span className="sc-tile-tag">{item.platform}</span>
+    </header>
+    <div className="sc-tile-art" aria-hidden="true">
+      <motion.img src={art(1280)} srcSet={`${art(640)} 640w, ${art(1280)} 1280w`} sizes="(max-width: 899px) 90vw, 640px"
+        width={picture.width} height={picture.height} alt="" loading="lazy" decoding="async" {...lean.art} />
     </div>
-    {page
-      ? <div className="sc-case-art" aria-hidden="true"><img src={art(1280)} srcSet={`${art(640)} 640w, ${art(1280)} 1280w`}
-        sizes="(max-width: 899px) 90vw, 600px" width={item.art.width} height={item.art.height} alt="" decoding="async" /></div>
-      : <Link className="sc-case-art" to={to} tabIndex={-1} aria-hidden="true" onClick={open}>
-        <img src={art(1280)} srcSet={`${art(640)} 640w, ${art(1280)} 1280w`} sizes="(max-width: 899px) 90vw, 600px"
-          width={item.art.width} height={item.art.height} alt="" loading="lazy" decoding="async" />
-      </Link>}
-  </Root>
-  if (page) return card
-  // Holographic light spilling out under the block's bottom edge; a sibling, because the card clips its own art.
-  return <>
-    <div className="sc-halo" style={light} aria-hidden="true" />
-    {card}
-  </>
+    {metric && <p className="sc-tile-metric">{accentMetrics(t(typeof metric === 'string' ? metric : metric.text), 'sc-metric-badge')}</p>}
+  </motion.article>
 }
 
+/** Case still in the works: the same tile without a link, "Soon" on the panel. */
+export function SoonTile({ brand, platform, accent, company }: { brand: string; platform: string; accent: [string, string]; company: ShowcaseCase['company'] }) {
+  const { t } = useLocale()
+  const light = { '--case-a': accent[0], '--case-b': accent[1] } as CSSProperties
+  const lean = useTileLean()
+  return <motion.article className="sc-tile sc-tile--soon" aria-label={`${brand} — soon`} {...lean.handlers} style={{ ...light, ...lean.style }}>
+    <header className="sc-tile-head">
+      <img className="sc-tile-logo" src={company.logo} alt={company.name} width="32" height="32" decoding="async" />
+      <h2>{brand}</h2>
+      <span className="sc-tile-tag">{platform}</span>
+    </header>
+    <div className="sc-tile-art"><span className="sc-tile-soon">Soon</span></div>
+    <p className="sc-tile-metric">{t('Кейс в работе')}</p>
+  </motion.article>
+}
+
+/* ---------- Case page header: company logo, the product name large, the summary, the cover, facts and key points ---------- */
+
+export function CaseHero({ item, facts }: { item: ShowcaseCase; facts: [string, ReactNode][] }) {
+  const { t } = useLocale()
+  const art = (width: number) => asset(`/optimized/home/${item.art.stem}-${width}.webp`)
+  return <header className="scc-hero">
+    {/* The logo springs in, the name rises word by word, then the summary and the cover follow */}
+    <motion.img className="scc-logo" src={item.company.logo} alt={item.company.name} width="56" height="56" decoding="async"
+      initial={{ opacity: 0, scale: .6, rotate: -12 }} animate={{ opacity: 1, scale: 1, rotate: 0 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 16, delay: .1 }} />
+    <h1 className="scc-title"><RiseText text={item.brand} delay={.2} /></h1>
+    <motion.p className="scc-lead" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: .7, ease: [.22, 1, .36, 1], delay: .45 }}>{t(item.title)}</motion.p>
+    <motion.div className={`scc-art${item.art.cover ? ' scc-art--cover' : ''}`} aria-hidden="true" initial={{ opacity: 0, y: 40, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 1, ease: [.22, 1, .36, 1], delay: .55 }}>
+      <img src={art(1280)} srcSet={`${art(640)} 640w, ${art(1280)} 1280w`} sizes="(max-width: 899px) 90vw, 900px"
+        width={item.art.width} height={item.art.height} alt="" decoding="async" />
+    </motion.div>
+    <dl className="scc-facts" aria-label={t('Параметры проекта')}>
+      {facts.map(([label, value]) => <div key={label}><dt className="sr-only">{t(label)}</dt><dd>{value}</dd></div>)}
+    </dl>
+    {/* Results, not tasks: every measured effect of the case, the figure in a case-coloured badge */}
+    <ul className="scc-points" aria-label={t('Результаты')}>{item.pills.flat().map((pill, index) => {
+      const text = typeof pill === 'string' ? pill : pill.text
+      return <motion.li key={text} {...popIn(index)}>
+        <span>{accentMetrics(t(text), 'sc-metric-badge')}{typeof pill !== 'string' && <span className="scc-point-note"> {t(pill.note)}</span>}</span>
+      </motion.li>
+    })}</ul>
+  </header>
+}

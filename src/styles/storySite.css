@@ -14,8 +14,8 @@
   --text-tertiary: rgb(var(--sc-ink-rgb) / .5);
   --text-disabled: rgb(var(--sc-ink-rgb) / .32);
   --border-subtle: rgb(var(--sc-ink-rgb) / .1);
-  --accent-primary: var(--sc-ink);
-  --accent-ink: var(--sc-on-ink);
+  --accent-primary: var(--sc-accent);
+  --accent-ink: var(--sc-on-accent);
   --color-dark: var(--text-primary);
   --color-action: var(--text-primary);
   --story-body: rgb(var(--sc-ink-rgb) / .72);
@@ -106,10 +106,10 @@ body { color: var(--text-primary); font-family: var(--font-sans); font-size: 14p
 .copyright-contact { color: var(--story-body); }
 .copyright-contact strong { color: var(--text-primary); font-weight: 560; }
 .copyright-document a { text-decoration-color: var(--story-underline); text-underline-offset: 2.5px; }
-.privacy-settings { margin-top: 40px; padding: 24px; border-radius: 16px; background: var(--surface-secondary); }
+.privacy-settings { margin-top: 40px; padding: 24px; border-radius: 28px; background: var(--surface-secondary); }
 .privacy-settings h2 { font-size: 14px; font-weight: 560; line-height: 22px; margin: 0 0 8px; }
 .privacy-settings p, .privacy-banner p { color: var(--story-body); font-size: 14px; line-height: 22px; }
-.privacy-banner { border-radius: 16px; background: var(--sc-raised); box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 8px 24px rgb(0 0 0 / .08); border: 1px solid var(--story-rule); }
+.privacy-banner { border-radius: 28px; background: var(--sc-raised); box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 8px 24px rgb(0 0 0 / .08); border: 1px solid var(--story-rule); }
 .privacy-actions button { min-height: 36px; border-radius: 999px; border-color: var(--story-rule); background: var(--sc-raised); font-size: 13px; }
 .privacy-actions button:is(:hover, [aria-pressed="true"]) { background: var(--text-primary); color: var(--sc-on-ink); border-color: var(--text-primary); }
 

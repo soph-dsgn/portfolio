@@ -2,7 +2,10 @@ import { useEffect } from 'react'
 import { useLocale } from '../i18n/locale'
 import { profile } from '../data/portfolio'
 import { trackEvent } from '../lib/analytics'
+import { motion } from 'framer-motion'
 import { Typography } from '../components/Typography'
+import { RiseText } from '../components/Motion'
+import { fadeUp } from '../lib/pointerMotion'
 import { Footer } from '../components/Footer'
 import { PrivacySettings } from '../components/PrivacySettings'
 
@@ -62,30 +65,30 @@ export function PrivacyPage() {
       <main className="copyright-page" id="main-content" tabIndex={-1}>
         <article className="copyright-document">
           <header className="copyright-intro">
-            <h1>Политика в отношении обработки персональных данных и использования файлов cookie</h1>
+            <h1><RiseText text={t('Политика в отношении обработки персональных данных и использования файлов cookie')} /></h1>
             <p className="copyright-updated">Дата последнего обновления: 14 ноября 2026 г.</p>
           </header>
-          <section aria-label="Вступление">
+          <motion.section {...fadeUp} aria-label="Вступление">
             <p>Настоящая Политика (далее — "Политика") объясняет, как Софья Стрельченко (далее — "Оператор") собирает, использует и защищает данные пользователей при посещении данного сайта-портфолио (далее — "Сайт").</p>
-          </section>
-          {sections.map(section => <section key={section.id} aria-labelledby={section.id}>
-            <h2 id={section.id}>{section.title}</h2>
+          </motion.section>
+          {sections.map(section => <motion.section key={section.id} {...fadeUp} aria-labelledby={section.id}>
+            <h2 id={section.id}><RiseText text={t(section.title)} /></h2>
             {section.blocks.map((block, index) => 'p' in block
               ? <p key={index}>{block.p}</p>
               : <ul key={index}>{block.ul.map(item => <li key={item}>{item}</li>)}</ul>)}
-          </section>)}
-          <section aria-labelledby="privacy-contacts">
-            <h2 id="privacy-contacts">6. Контакты Оператора</h2>
+          </motion.section>)}
+          <motion.section {...fadeUp} aria-labelledby="privacy-contacts">
+            <h2 id="privacy-contacts"><RiseText text={t('6. Контакты Оператора')} /></h2>
             <p>Если у вас есть вопросы по поводу обработки ваших данных или вы хотите отозвать свое согласие, вы можете связаться с Оператором по электронной почте:</p>
             <p className="copyright-contact-line">E-mail: <a href={profile.email} onClick={() => trackEvent('email_click', { location: 'privacy' })}>{email}</a></p>
             <p className="copyright-contact-line">ФИО: Стрельченко Софья Витальевна</p>
-          </section>
-          <section aria-labelledby="privacy-final">
-            <h2 id="privacy-final">7. Заключительные положения</h2>
+          </motion.section>
+          <motion.section {...fadeUp} aria-labelledby="privacy-final">
+            <h2 id="privacy-final"><RiseText text={t('7. Заключительные положения')} /></h2>
             <p>7.1. Оператор вправе вносить изменения в настоящую Политику без согласия Пользователя.</p>
             <p>7.2. Новая Политика вступает в силу с момента ее размещения на Сайте, если иное не предусмотрено новой редакцией Политики.</p>
             <p>7.3. Актуальная версия Политики всегда доступна по адресу: <a href={address}>{address}</a></p>
-          </section>
+          </motion.section>
           <PrivacySettings />
         </article>
       </main>

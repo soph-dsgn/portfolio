@@ -9,7 +9,7 @@ type SourceImage = {
   height: number
 }
 
-const partnerPortalMediaRevision = '20261114a'
+const partnerPortalMediaRevision = '20261206a'
 
 function image({ file, caption, width, height }: SourceImage): CaseImage {
   const stem = file.replace(/\.[^.]+$/, '').normalize('NFC')
@@ -31,16 +31,16 @@ function image({ file, caption, width, height }: SourceImage): CaseImage {
 
 const media = {
   discovery: [
-    image({ file: '1.1.Discovery_исходная_ситуация.png', caption: 'Discovery — исходная ситуация, AS IS', width: 6800, height: 4500 }),
-    image({ file: '1.Discovery_исходная_ситуация.png', caption: 'Discovery — целевая ситуация, TO BE', width: 6800, height: 4500 }),
+    image({ file: '1.Discovery_исходная_ситуация.png', caption: 'Discovery — исходная ситуация, AS IS', width: 6800, height: 4500 }),
+    image({ file: '1.1.Discovery_исходная_ситуация.png', caption: 'Discovery — целевая ситуация, TO BE', width: 6800, height: 4500 }),
   ],
   insights: [
-    image({ file: '2.1.Ключевые_инсайты.png', caption: 'Ключевые инсайты — AS IS', width: 6800, height: 4500 }),
-    image({ file: '2.Ключевые_инсайты.png', caption: 'Ключевые инсайты — TO BE', width: 6800, height: 4500 }),
+    image({ file: '2.Ключевые_инсайты.png', caption: 'Ключевые инсайты — AS IS', width: 6800, height: 4500 }),
+    image({ file: '2.1.Ключевые_инсайты.png', caption: 'Ключевые инсайты — TO BE', width: 6800, height: 4500 }),
   ],
   problem: [
-    image({ file: '3.1.Продуктовая_проблема.png', caption: 'Продуктовая проблема — AS IS', width: 6800, height: 4500 }),
-    image({ file: '3.Продуктовая_проблема.png', caption: 'Продуктовая проблема — TO BE', width: 6800, height: 4500 }),
+    image({ file: '3.Продуктовая_проблема.png', caption: 'Продуктовая проблема — AS IS', width: 6800, height: 4500 }),
+    image({ file: '3.1.Продуктовая_проблема.png', caption: 'Продуктовая проблема — TO BE', width: 6800, height: 4500 }),
   ],
   orderJourney: [
     image({ file: '4.Поиск_и_проверка_ордера.png', caption: 'Поиск и проверка ордера — этап 1', width: 6800, height: 4500 }),
@@ -58,8 +58,8 @@ const media = {
     image({ file: '8.1.Диагностика_интеграции.png', caption: 'Детали события вебхука', width: 6800, height: 4500 }),
   ],
   payouts: [
-    image({ file: '9.Выплаты.png', caption: 'Список выплат', width: 6800, height: 4500 }),
-    image({ file: '9.1.Выплаты.png', caption: 'Действие и подтверждение выплаты', width: 6800, height: 4500 }),
+    image({ file: '9.Выплаты.png', caption: 'Клиенты и комиссии', width: 6800, height: 4500 }),
+    image({ file: '9.1.Выплаты.png', caption: 'Персональная комиссия клиента', width: 6800, height: 4500 }),
   ],
   api: [
     image({ file: '10.API.png', caption: 'API и документация', width: 6800, height: 4500 }),

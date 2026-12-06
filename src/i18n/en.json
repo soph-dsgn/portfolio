@@ -30,7 +30,7 @@
   "Product дизайнер": "Product Designer",
   "SEO-данными": "SEO data",
   "Seed-фраза": "Seed phrase",
-  "Sky Capital — биржевой контур": "Sky Capital — the exchange environment",
+  "SkyCapital — биржевой контур": "SkyCapital — the exchange environment",
   "SkyCapital предоставляет обменникам инфраструктуру WhiteLabel. Партнёры передают заявки через API, а сотрудники обменника контролируют операции, сверяют обороты и комиссии и разбирают проблемные обмены": "SkyCapital provides WhiteLabel infrastructure for currency exchanges. Partners submit requests through an API, while exchange staff monitor transactions, reconcile turnover and fees, and investigate problem exchanges",
   "SkyCapital развивает экосистему финансовых сервисов. Новым продуктом должен был стать мобильный криптокошелёк для русскоязычной аудитории, сопоставимый по базовой логике с Trust Wallet и MetaMask, но интегрированный с биржевой инфраструктурой SkyCapital": "SkyCapital is building an ecosystem of financial services. The new product was a mobile crypto wallet for Russian-speaking users, with core functionality comparable to Trust Wallet and MetaMask and integration with SkyCapital's exchange infrastructure",
   "SkyWallet сохранил визуальную связь с экосистемой SkyCapital, но получил собственный характер, логотип и набор иллюстраций": "SkyWallet retained a visual connection to SkyCapital while gaining its own identity, logo and illustration set",
@@ -344,7 +344,7 @@
   "Когда я планирую отпуск и ещё не определилась с конкретным отелем, я хочу быстро сравнить подходящие туры по понятным критериям, чтобы выбрать лучший вариант и оформить поездку в одном сервисе": "When I am planning a holiday and have not picked a hotel yet, I want to compare suitable tours using clear criteria so I can choose the best option and book within one service",
   "Когда я планирую поездку или уже нахожусь в путешествии, я хочу хранить перелёты, места и планы в одном приложении, чтобы быстро получать доступ к нужной информации": "When I am planning a trip or travelling, I want my flights, places, and plans in one app so I can find the information I need quickly",
   "Когда я проверяю работу обменника за период, я хочу видеть оборот, комиссии и распределение статусов, чтобы понять общую ситуацию и заметить отклонения без просмотра каждого ордера": "When I review my exchange service for a period, I want to see turnover, commissions, and status distribution so I can understand the overall picture and spot anomalies without opening every order",
-  "Когда я хочу купить, обменять или вывести криптовалюту через Sky Capital, я хочу понимать, где находятся мои средства и какие правила действуют для операции, чтобы не путать личный кошелёк с биржевым счётом": "When I want to buy, exchange, or withdraw crypto through Sky Capital, I want to know where my funds are and which rules apply so I do not confuse my personal wallet with my exchange account",
+  "Когда я хочу купить, обменять или вывести криптовалюту через SkyCapital, я хочу понимать, где находятся мои средства и какие правила действуют для операции, чтобы не путать личный кошелёк с биржевым счётом": "When I want to buy, exchange, or withdraw crypto through SkyCapital, I want to know where my funds are and which rules apply so I do not confuse my personal wallet with my exchange account",
   "Когда я хочу регулярно следить за своим состоянием, я хочу использовать понятные инструменты, трекеры и проверенные материалы, чтобы лучше понимать своё здоровье и не искать информацию заново в разных источниках": "When I want to monitor my wellbeing regularly, I want clear tools, trackers, and trusted content so I can understand my health without repeatedly searching across sources",
   "Когда я хочу хранить и использовать криптовалюту, я хочу видеть понятный контекст кошелька, сети и операции, чтобы безопасно управлять активами и не допустить ошибку при переводе или обмене": "When I want to hold and use crypto, I want a clear wallet, network, and transaction context so I can manage assets safely and avoid transfer or exchange errors",
   "Команда и доступы": "Team and access",
@@ -2046,5 +2046,13 @@
   "6. Контакты": "6. Contacts",
   "По вопросам использования материалов портфолио и авторских прав можно связаться с Автором по электронной почте:": "For questions about using the portfolio materials and copyright, you can contact the Author by email:",
   "Билеты": "Tickets",
-  "Упомянутые сервисы": "Services mentioned"
+  "Упомянутые сервисы": "Services mentioned",
+  "3+ года в дизайне": "3+ years in design",
+  "Ищете дизайнера в команду?": "Looking for a designer to join your team?",
+  "Давайте познакомимся — расскажу про опыт и узнаю про ваши задачи. Быстрее всего отвечаю в Телеграме": "Let’s meet — I’ll tell you about my experience and learn about your challenges. Telegram is the fastest way to reach me",
+  "Познакомиться": "Let’s meet",
+  "Год": "Year",
+  "Параметры проекта": "Project details",
+  "Кейс в работе": "Case in progress",
+  "Навыки": "Skills"
 }

@@ -11,7 +11,7 @@ type SourceImage = {
   height: number
 }
 
-const skywalletMediaRevision = '20261114a'
+const skywalletMediaRevision = '20261206a'
 
 function image({ file, caption, width, height }: SourceImage): CaseImage {
   // Git (core.precomposeunicode) stores the Cyrillic filenames precomposed (NFC), and GitHub Pages
@@ -61,16 +61,17 @@ const media = {
 export const skywalletMediaPlacements: SkywalletMediaPlacement[] = [
   { id: 'skywallet-discovery', group: 'context', after: 'Discovery объединил анализ', layout: 'single', images: [media.discovery] },
   { id: 'skywallet-strategy', group: 'structure', after: 'Такой принцип был масштабируемее', layout: 'single', images: [media.strategy] },
+  // The screens follow the designer's numbering (1–13), so each one sits after the closest paragraph that keeps that order
   { id: 'skywallet-onboarding', group: 'structure', after: 'поддержка не восстановит локальный пароль', layout: 'single', images: [media.onboarding] },
-  { id: 'skywallet-receive', group: 'structure', after: 'Предупреждение о переводе только', layout: 'single', images: [media.receive] },
-  { id: 'skywallet-dex', group: 'structure', after: 'Сначала выбирался DEX-', layout: 'single', images: [media.dex] },
-  { id: 'skywallet-active-context', group: 'concept', after: 'На ключевых экранах оставались видимыми', layout: 'single', images: [media.context] },
+  { id: 'skywallet-active-context', group: 'structure', after: 'Выбор кошелька и аккаунта, общий баланс', layout: 'single', images: [media.context] },
   { id: 'skywallet-send', group: 'concept', after: 'последней проверкой необратимой операции', layout: 'single', images: [media.send] },
   { id: 'skywallet-errors', group: 'concept', after: 'помогало исправить действие', layout: 'row', images: media.errors },
-  { id: 'skywallet-cex', group: 'concept', after: 'сначала человек понимал правила текущей зоны', layout: 'single', images: [media.cex] },
-  { id: 'skywallet-cex-details', group: 'concept', after: 'сначала человек понимал правила текущей зоны', layout: 'single', images: [media.cexDetails] },
-  { id: 'skywallet-secondary', group: 'concept', after: 'актив за сеть', layout: 'single', images: [media.secondary] },
+  { id: 'skywallet-receive', group: 'concept', after: 'Это сохраняло техническую точность языка', layout: 'single', images: [media.receive] },
+  { id: 'skywallet-dex', group: 'concept', after: 'Это сохраняло техническую точность языка', layout: 'single', images: [media.dex] },
+  { id: 'skywallet-cex', group: 'concept', after: 'Это сохраняло техническую точность языка', layout: 'single', images: [media.cex] },
+  { id: 'skywallet-cex-details', group: 'concept', after: 'Это сохраняло техническую точность языка', layout: 'single', images: [media.cexDetails] },
   { id: 'skywallet-system', group: 'system', after: 'Система поддерживала онбординг', layout: 'grid', images: media.system },
+  { id: 'skywallet-secondary', group: 'system', after: 'Система поддерживала онбординг', layout: 'single', images: [media.secondary] },
   { id: 'skywallet-reflection', group: 'final', after: 'может ли исправить ошибку до подтверждения', layout: 'single', images: [media.reflection] },
 ]
 

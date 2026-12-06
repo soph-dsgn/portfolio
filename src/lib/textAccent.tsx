@@ -2,10 +2,14 @@ import type { ReactNode } from 'react'
 
 /** Metrics inside copy (−20–30%, +14%, ~30%) wrapped for a gradient accent; plain text stays as it is. Works on any locale. */
 const metric = /((?<![\p{L}\d])[~≈]?[−+-]?\d+(?:[.,]\d+)?(?:[–-]\d+(?:[.,]\d+)?)?\s?%)/u
+/** Badges lean left or right by a few degrees; the figure itself picks the angle, so the same number always tilts the same way. */
+const tilts = [-3, 2.5, -1.5, -2, 3, 2]
+const tiltOf = (figure: string) => tilts[[...figure].reduce((sum, char) => sum + char.charCodeAt(0), 0) % tilts.length]
+
 export function accentMetrics(text: string, className: string): ReactNode {
   const parts = text.split(metric)
   if (parts.length === 1) return text
-  return parts.map((part, index) => index % 2 ? <span className={className} key={index}>{part}</span> : part)
+  return parts.map((part, index) => index % 2 ? <span className={className} style={{ rotate: `${tiltOf(part)}deg` }} key={index}>{part}</span> : part)
 }
 
 /** The last word of a title painted with the holographic gradient, optionally led by an inline glyph that never wraps away from it. */

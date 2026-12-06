@@ -1,6 +1,7 @@
 /* Case cards shared by the home page and the case page headers. */
 
 import type { IconName } from '../components/Icon'
+import { publicAsset } from '../lib/publicAsset'
 
 export type Pill = string | { text: string; note: string }
 export type ShowcaseCase = {
@@ -11,14 +12,25 @@ export type ShowcaseCase = {
   homePoints?: string[]
   points: string[]
   pills: Pill[][]
-  art: { stem: string; width: number; height: number; wide?: boolean }
+  /** The one result on the home tile, when the first pill would read the same as another case's. */
+  tileMetric?: string
+  art: { stem: string; width: number; height: number; wide?: boolean; /** a full-bleed cover that fills the frame */ cover?: boolean }
+  /** The home tile's own full-bleed cover, when it differs from the case header art */
+  tile?: { stem: string; width: number; height: number }
   /** Product name inside the home title: painted with the case light. Never translated, so it splits any locale. */
   brand: string
   /** Glyph of the gradient tile that stands inline before the brand name. */
   icon: IconName
   /** The case light: two stops for the brand gradient and the glow behind the art. */
   accent: [string, string]
+  /** Year chip on the home tile. */
+  /** Short tag on the home tile: where the product lives */
+  platform: string
+  /** The company the product belongs to: its logo heads the case page. */
+  company: { name: string; logo: string }
 }
+
+const skyCapital = { name: 'SkyCapital Group', logo: publicAsset('/icons/job/SkyCapital_Group.svg') }
 
 export const showcaseCases: Record<'skywallet' | 'partner-portal', ShowcaseCase> = {
   skywallet: {
@@ -28,10 +40,14 @@ export const showcaseCases: Record<'skywallet' | 'partner-portal', ShowcaseCase>
     title: 'Спроектировала SkyWallet: разделила личный кошелёк и биржевой счёт, упростила переводы и снизила риск ошибок',
     points: ['Сравнила четыре криптокошелька по зонам риска', 'Разбила перевод на контрольные точки', 'Оставила сеть и баланс на виду во всём сценарии'],
     pills: [[{ text: 'Ошибки при отправке −20–30%', note: 'после редизайна' }], ['Время перевода −15–25%', 'Первая транзакция +10–15%']],
-    art: { stem: 'skywallet-art', width: 1280, height: 1311 },
+    tileMetric: 'Первая транзакция +10–15%',
+    art: { stem: 'skywallet-art', width: 1280, height: 960, cover: true },
+    tile: { stem: 'skywallet-tile', width: 1280, height: 960 },
     brand: 'SkyWallet',
     icon: 'card',
-    accent: ['#5fd0ff', '#3d6bff'],
+    accent: ['#5fd0ff', '#2973ff'],
+    platform: 'Mobile',
+    company: skyCapital,
   },
   'partner-portal': {
     id: 'partner-portal',
@@ -40,10 +56,13 @@ export const showcaseCases: Record<'skywallet' | 'partner-portal', ShowcaseCase>
     title: 'Собрала Partner Portal с дашбордом, поиском по ордерам и диагностикой вебхуков, чтобы ускорить проверку операций',
     points: ['Дашборд за период: обороты, комиссии, статусы', 'Поиск и проверка ордера в web и mobile', 'Диагностика вебхуков без переписки с поддержкой'],
     pills: [['Проверка ордера −20–30%'], ['Обращения в поддержку −15–25%']],
-    art: { stem: 'partner-portal-art', width: 1280, height: 821, wide: true },
+    art: { stem: 'partner-portal-cover', width: 1280, height: 847, cover: true },
+    tile: { stem: 'partner-portal-tile', width: 1280, height: 1400 },
     brand: 'Partner Portal',
     icon: 'grid',
-    accent: ['#6ef0b8', '#0b9f8f'],
+    accent: ['#5fd0ff', '#2973ff'],
+    platform: 'Web',
+    company: skyCapital,
   },
 }
 

@@ -1,17 +1,16 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion'
-import { education, experience, profile, projects, type Experience } from '../data/portfolio'
+import { education, experience, profile, projects, toolLogos } from '../data/portfolio'
 import { useLocale } from '../i18n/locale'
 import { trackEvent } from '../lib/analytics'
 import { publicAsset } from '../lib/publicAsset'
 import { Icon } from '../components/Icon'
 import { ShowcaseFooter, ShowcaseSettings } from '../components/ShowcaseChrome'
-import { CaseCard } from '../components/ShowcaseCase'
+import { CaseTile, SoonTile } from '../components/ShowcaseCase'
 import { showcaseCases } from '../data/showcaseCases'
-import { GlowIcon } from '../components/GlowIcon'
-import { accentLastWord, accentMetrics, accentTerms } from '../lib/textAccent'
-import { GradientIcon } from '../components/Icon'
 import { useUISound } from '../lib/soundContext'
+import { Magnetic, RiseText } from '../components/Motion'
+import { popIn } from '../lib/pointerMotion'
 
 const ease = [0.22, 1, 0.36, 1] as const
 const asset = (path: string) => publicAsset(path)
@@ -25,19 +24,89 @@ function Reveal({ children, delay = 0, className }: { children: ReactNode; delay
 
 /* ---------- Hero ---------- */
 
-/** Waist-up photo with the background removed (cut out of the studio shot). */
-const portrait = { src: '/optimized/home/avatar-640.webp', srcSet: '/optimized/home/avatar-640.webp 640w', width: 640, height: 800 }
+/** Square studio portrait. */
+const portrait = { width: 900, height: 900, srcSet: [480, 900].map(w => `${asset(`/optimized/home/avatar-square-${w}.webp`)} ${w}w`).join(', ') }
+
+/** Logos of the companies I worked at, floating around the portrait (current job first); the blurred blob adds depth. */
+const heroLogos = [...experience].reverse().map(item => ({ src: item.logo, label: item.company }))
+
+/** Portrait that leans toward the cursor. */
+function usePortraitTilt() {
+  const box = useRef<HTMLDivElement>(null)
+  const tilt = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const element = box.current, leaning = tilt.current
+    if (!element || !leaning) return
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const MAX_TILT = 14, EASE = .12
+    let rx = 0, ry = 0, goalX = 0, goalY = 0, raf = 0
+    const tick = () => {
+      rx += (goalX - rx) * EASE; ry += (goalY - ry) * EASE
+      leaning.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
+      raf = Math.abs(goalX - rx) + Math.abs(goalY - ry) > .02 ? requestAnimationFrame(tick) : 0
+    }
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick) }
+    const move = (event: PointerEvent) => {
+      const rect = element.getBoundingClientRect()
+      goalX = -((event.clientY - rect.top) / rect.height - .5) * 2 * MAX_TILT
+      goalY = ((event.clientX - rect.left) / rect.width - .5) * 2 * MAX_TILT
+      kick()
+    }
+    const leave = () => { goalX = 0; goalY = 0; kick() }
+    element.addEventListener('pointermove', move)
+    element.addEventListener('pointerleave', leave)
+    return () => { cancelAnimationFrame(raf); element.removeEventListener('pointermove', move); element.removeEventListener('pointerleave', leave) }
+  }, [])
+  return { box, tilt }
+}
+
+/** Logos drift away from the cursor (within 280px, up to 46px) and ease back when it leaves. */
+function useFleeingLogos(root: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const element = root.current
+    if (!element) return
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const R = 280, MAX = 46, EASE = .11
+    const items = [...element.querySelectorAll<HTMLElement>('[data-flee]')].map(el => ({ el, inner: el.firstElementChild as HTMLElement, x: 0, y: 0 }))
+    let mx = -9999, my = -9999, raf = 0
+    const tick = () => {
+      let moving = false
+      for (const item of items) {
+        const rect = item.el.getBoundingClientRect()
+        const dx = rect.left + rect.width / 2 - mx, dy = rect.top + rect.height / 2 - my
+        const d = Math.hypot(dx, dy)
+        const f = d < R && d > .01 ? (1 - d / R) ** 2 : 0
+        const tx = f ? dx / d * MAX * f : 0, ty = f ? dy / d * MAX * f : 0
+        item.x += (tx - item.x) * EASE; item.y += (ty - item.y) * EASE
+        if (Math.abs(tx - item.x) + Math.abs(ty - item.y) > .05) moving = true
+        item.inner.style.transform = `translate(${item.x.toFixed(1)}px, ${item.y.toFixed(1)}px)`
+      }
+      raf = moving ? requestAnimationFrame(tick) : 0
+    }
+    const move = (event: PointerEvent) => { mx = event.clientX; my = event.clientY; if (!raf) raf = requestAnimationFrame(tick) }
+    const out = () => { mx = my = -9999; if (!raf) raf = requestAnimationFrame(tick) }
+    window.addEventListener('pointermove', move, { passive: true })
+    document.documentElement.addEventListener('pointerleave', out)
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); document.documentElement.removeEventListener('pointerleave', out) }
+  }, [root])
+}
 
 function Hero() {
   const { t } = useLocale()
-  const [bounce, setBounce] = useState(0)
+  const { box, tilt } = usePortraitTilt()
+  useFleeingLogos(box)
   const tags = ['Moscow based', 'FinTech & B2B', '4px enjoyer']
   return <section className="sc-hero" aria-labelledby="sc-title">
     <div className="sc-stage">
-      <span className="sc-portrait-hit" aria-hidden="true" onClick={() => setBounce(value => value + 1)} />
-      <img key={bounce} className={`sc-portrait${bounce ? ' is-bouncing' : ''}`} src={asset(portrait.src)}
-        srcSet={portrait.srcSet.split(', ').map(item => { const [path, width] = item.split(' '); return `${asset(path)} ${width}` }).join(', ')}
-        sizes="(max-width: 899px) 60vw, 300px" width={portrait.width} height={portrait.height} alt={t('Фото Софьи Стрельченко')} draggable={false} fetchPriority="high" decoding="async" />
+      <div className="sc-portrait-box" ref={box}>
+        <span className="sc-portrait-tilt" ref={tilt}>
+          <img className="sc-portrait" src={asset('/optimized/home/avatar-square-900.webp')} srcSet={portrait.srcSet}
+            sizes="(max-width: 899px) 50vw, 300px" width={portrait.width} height={portrait.height} alt={t('Фото Софьи Стрельченко')} draggable={false} fetchPriority="high" decoding="async" />
+        </span>
+        {heroLogos.map((logo, index) => logo.src && <span className={`sc-hero-logo sc-hero-logo--${index + 1}`} data-flee key={logo.label} title={t(logo.label)} aria-hidden="true">
+          <span><img src={logo.src} alt="" width="96" height="96" draggable={false} decoding="async" /></span>
+        </span>)}
+      </div>
       {/* Full name rises, gets struck through, then the short name and the role follow. */}
       <h1 className="sc-title" id="sc-title">
         <span className="sr-only">{t(profile.name)} — UX/UI & Product Designer</span>
@@ -47,7 +116,7 @@ function Hero() {
       </h1>
       <ul className="sc-tags">
         {tags.map((tag, index) => <li className="sc-tag" key={tag} style={{ '--d': `${1.85 + index * 0.06}s` } as CSSProperties}>{tag}</li>)}
-        <li className="sc-tag" style={{ '--d': '2.03s' } as CSSProperties}>{t('Готова к классным офферам')}</li>
+        <li className="sc-tag sc-tag--accent" style={{ '--d': '2.03s' } as CSSProperties}>{t('Готова к классным офферам')}</li>
       </ul>
     </div>
   </section>
@@ -300,54 +369,65 @@ function ConceptSlider() {
   </section>
 }
 
-/* ---------- Experience (reference "reviews" masonry) ---------- */
-
-function ExperienceCard({ item, children, study = false }: { item: Experience; children?: ReactNode; study?: boolean }) {
-  const { t } = useLocale()
-  return <article className={`sc-card${study ? ' sc-card--study' : ''}`}>
-    {study && <p className="sc-card-badge">{t('Обучение')}</p>}
-    <header className="sc-card-head">
-      {item.logo ? <img src={item.logo} alt="" width="60" height="60" decoding="async" /> : <span className="sc-card-logo" aria-hidden="true" />}
-      <div><h3>{t(item.company)}</h3><p>{t(item.role)}</p><p className="sc-card-period">{t(item.period)}</p></div>
-    </header>
-    {children && <div className="sc-card-text">{children}</div>}
-  </article>
-}
+/* ---------- Experience: big mark and title, jobs as tiles in one card, courses as cards beside it ---------- */
 
 function ExperienceGrid() {
   const { t } = useLocale()
-  const [yukki, makeDifference, sky] = experience
-  const [formFactor, contented] = education
-  // Every job card reads the same: what the work was about, then one headline result per project.
-  // `perProject` picks which real results each project shows (a count, or exact indices),
-  // so the three columns fill evenly and no two neighbouring lines repeat the same metric.
-  const job = (item: Experience, perProject: (number | number[])[]) => <ExperienceCard item={item}>
-    {item.summary && <p>{accentTerms(t(item.summary), caseBrands.map(entry => entry.brand), brandInline)}</p>}
-    {item.projects && <ul>{item.projects.flatMap((project, index) => {
-      const pick = perProject[index] ?? 1
-      return Array.isArray(pick) ? pick.map(i => project.results[i]).filter(Boolean) : project.results.slice(0, pick)
-    }).map(result => <li key={result}>{accentMetrics(t(result), 'sc-holo-text')}</li>)}</ul>}
-  </ExperienceCard>
-  return <>
-    <div className="sc-halo" aria-hidden="true" />
-    <section className="sc-experience sc-block" aria-labelledby="sc-experience">
-    <h2 className="sc-section-title" id="sc-experience">{accentLastWord(t('Мой рабочий лор'), <GradientIcon name="sparkle" />)}</h2>
-    <div className="sc-columns">
-      <div className="sc-column">{job(yukki, [2, 1])}<ExperienceCard item={contented} study /></div>
-      <div className="sc-column">{job(makeDifference, [[0, 1, 3], 3, 3])}</div>
-      <div className="sc-column">{job(sky, [1, 1, 1])}<ExperienceCard item={formFactor} study /></div>
+  // Newest job first, as in a CV
+  const jobs = [...experience].reverse()
+  return <section className="sc-lore" aria-labelledby="sc-experience">
+    {/* The title on top, then jobs on the left and courses on the right */}
+    <article className="sc-lore-card">
+      <h3 className="sc-lore-label"><span className="sc-lore-icon"><Icon name="heart" /></span>{t('Опыт работы')}</h3>
+      <ul className="sc-lore-jobs">
+        {jobs.map((item, index) => <motion.li key={item.company} {...popIn(index)}>
+          <p className="sc-lore-company">{t(item.company)}</p>
+          <p>{t(item.role)}</p>
+          <p className="sc-lore-dates">{t(item.period)}</p>
+        </motion.li>)}
+      </ul>
+    </article>
+    <div className="sc-lore-center">
+      <header className="sc-lore-head">
+        <h2 id="sc-experience"><RiseText text={t('3+ года в дизайне')} /></h2>
+      </header>
+    </div>
+    <div className="sc-lore-column">
+      <article className="sc-lore-card">
+        <h3 className="sc-lore-label"><span className="sc-lore-icon"><Icon name="document" /></span>{t('Обучение')}</h3>
+        <ul className="sc-lore-jobs">
+          {education.map((item, index) => <motion.li key={item.company} {...popIn(index)}>
+            <p className="sc-lore-company">{t(item.company)}</p>
+            <p>{t(item.role)}</p>
+            <p className="sc-lore-dates">{t(item.period)}</p>
+          </motion.li>)}
+        </ul>
+      </article>
+      <article className="sc-lore-card">
+        <h3 className="sc-lore-label"><span className="sc-lore-icon"><Icon name="sparkle" /></span>{t('Навыки')}</h3>
+        <ul className="sc-lore-skills">
+          {toolLogos.map((tool, index) => <motion.li key={tool.id} data-ai={tool.ai || undefined} {...popIn(index * .5)}
+            whileHover={{ y: -3, scale: 1.04, transition: { type: 'spring', stiffness: 420, damping: 18 } }}>
+            <img src={tool.src} alt="" width="18" height="18" loading="lazy" decoding="async" />{t(tool.label)}
+          </motion.li>)}
+        </ul>
+      </article>
     </div>
   </section>
-  </>
 }
 
-/** Case products named in the experience copy: tile in the case colours plus the gradient name, as in the case titles. */
-const caseBrands = Object.values(showcaseCases)
-function brandInline(brand: string) {
-  const item = caseBrands.find(entry => entry.brand === brand)
-  if (!item) return brand
-  return <span className="sc-case-brand-group" style={{ '--case-a': item.accent[0], '--case-b': item.accent[1] } as CSSProperties}>
-    <GlowIcon name={item.icon} tone="case" /><span className="sc-case-brand">{brand}</span></span>
+/* ---------- Closing call to action: the title, one line of copy, one button to Telegram ---------- */
+
+function ContactCta() {
+  const { t } = useLocale()
+  const telegram = () => { trackEvent('contact_click', { location: 'cta' }); trackEvent('telegram_click', { location: 'cta' }) }
+  return <section className="sc-cta" aria-labelledby="sc-cta-title">
+    <h2 id="sc-cta-title"><RiseText text={t('Ищете дизайнера в команду?')} /></h2>
+    <p>{t('Давайте познакомимся — расскажу про опыт и узнаю про ваши задачи. Быстрее всего отвечаю в Телеграме')}</p>
+    <Magnetic strength={14}>
+      <a className="sc-cta-button" href={profile.telegram} target="_blank" rel="noreferrer" onClick={telegram}>{t('Познакомиться')}</a>
+    </Magnetic>
+  </section>
 }
 
 export function ShowcaseHome() {
@@ -358,10 +438,14 @@ export function ShowcaseHome() {
       <ShowcaseSettings />
       <Hero />
       <div className="sc-canvas">
-        <Reveal><CaseCard item={showcaseCases.skywallet} /></Reveal>
-        <Reveal className="sc-gap"><CaseCard item={showcaseCases['partner-portal']} /></Reveal>
+        <div className="sc-tiles">
+          <Reveal><CaseTile item={showcaseCases['partner-portal']} /></Reveal>
+          <Reveal delay={0.08}><CaseTile item={showcaseCases.skywallet} /></Reveal>
+          <Reveal delay={0.16}><SoonTile brand="TMA" platform="Telegram" accent={['#5fd0ff', '#2973ff']} company={showcaseCases.skywallet.company} /></Reveal>
+        </div>
         <Reveal className="sc-gap"><ConceptSlider /></Reveal>
         <Reveal className="sc-gap sc-gap--wide"><ExperienceGrid /></Reveal>
+        <Reveal className="sc-gap sc-gap--wide"><ContactCta /></Reveal>
       </div>
       <ShowcaseFooter id="contacts" />
     </main>

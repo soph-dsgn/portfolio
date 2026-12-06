@@ -3,8 +3,7 @@ import { useLocale } from '../i18n/locale'
 import { bindShortWords } from '../lib/typography'
 import type { CaseAccent } from '../data/caseAccents'
 import { ArrowText } from './ArrowIcon'
-import { GlowIcon } from './GlowIcon'
-import { GradientIcon, Icon } from './Icon'
+import { GradientIcon } from './Icon'
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /** Spaces may have become non-breaking after bindShortWords, so a phrase matches either. */
@@ -22,9 +21,7 @@ function Accent({ accent, text }: { accent: CaseAccent; text: string }) {
   switch (accent.kind) {
     case 'holo': return <span className="case-accent-holo">{text}</span>
     case 'spark': return led(<GradientIcon name="sparkle" className="case-accent-spark" />, text, 'case-accent-holo')
-    case 'chip': return <span className="sc-metric-badge case-accent-chip">{text}</span>
-    case 'query': return <span className="case-accent-query">{text.replace(/^[«“"]|[»”"]$/g, '')}<Icon name="search" /></span>
-    case 'icon': return led(<GlowIcon name={accent.icon ?? 'sparkle'} tone="case" className="case-accent-icon" />, text, 'case-accent-strong')
+    case 'icon': return led(<GradientIcon name={accent.icon ?? 'sparkle'} className="case-accent-spark" />, text, 'case-accent-holo')
   }
 }
 

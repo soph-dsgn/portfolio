@@ -19,13 +19,15 @@ import { Footer } from '../components/Footer'
 import { audienceStatementLength, isNarrativeLead } from '../lib/caseEditorial'
 import { skywalletMediaAfter } from '../data/skywalletMedia'
 import { partnerPortalMediaAfter } from '../data/partnerPortalMedia'
-import { CaseCard } from '../components/ShowcaseCase'
+import { CaseHero } from '../components/ShowcaseCase'
 import { CaseSectionRail } from '../components/CaseSectionRail'
 import { ShowcaseVisual } from '../components/ShowcaseVisual'
 import { showcaseCases } from '../data/showcaseCases'
 import { brandsIn } from '../data/caseBrands'
 import { accentsIn } from '../data/caseAccents'
 import { CaseAccentText } from '../components/CaseAccentText'
+import { RiseText } from '../components/Motion'
+import { popIn } from '../lib/pointerMotion'
 import type { CaseBrand } from '../data/caseBrands'
 import '../styles/caseEditorial.css'
 import '../styles/caseShowcase.css'
@@ -37,10 +39,11 @@ const isShowcaseCase = (projectId: string): projectId is keyof typeof showcaseCa
 function CaseBrandRow({ brands }: { brands: CaseBrand[] }) {
   if (!brands.length) return null
   return <ul className="case-brands" role="list" aria-label="Упомянутые сервисы">
-    {brands.map(brand => <li key={brand.label} className={`case-brand${brand.full ? ' case-brand--full' : ''}`}
-      style={brand.tile ? { background: brand.tile } : undefined} title={brand.label}>
+    {brands.map((brand, index) => <motion.li key={brand.label} className={`case-brand${brand.full ? ' case-brand--full' : ''}`}
+      style={brand.tile ? { background: brand.tile } : undefined} title={brand.label} {...popIn(index)}
+      whileHover={{ y: -6, zIndex: 1, transition: { type: 'spring', stiffness: 420, damping: 18 } }}>
       <img src={brand.src} alt={brand.label} width="48" height="48" loading="lazy" decoding="async" />
-    </li>)}
+    </motion.li>)}
   </ul>
 }
 
@@ -64,9 +67,15 @@ function CaseNodeBody({ node, projectId }: { node: CaseNode; projectId: string }
   }
   if (node.kind === 'list') {
     const List = node.ordered ? 'ol' : 'ul'
+    // Numbered tiles in centred columns; rows stay even: 2 → 2, 4 and 8 → 4, the rest → 3
+    const count = node.items.length
+    const cols = count === 2 ? 2 : count % 4 === 0 ? 4 : 3
     return (
-      <List className={node.ordered ? 'step-list' : 'star-list'} role="list">
-        {node.items.map((item, index) => <li key={index}><CaseAccentText text={withoutFinalPeriod(item)} accents={accentsIn(projectId, item)} /></li>)}
+      <List className="case-numbered" role="list" style={{ '--cols': cols } as CSSProperties}>
+        {node.items.map((item, index) => <li key={index}>
+          <span className="case-number" aria-hidden="true">{index + 1}</span>
+          <span><CaseAccentText text={withoutFinalPeriod(item)} accents={accentsIn(projectId, item)} /></span>
+        </li>)}
       </List>
     )
   }
@@ -182,19 +191,18 @@ export function ProjectPage() {
       style={{ '--case-a': showcaseCases[project.id].accent[0], '--case-b': showcaseCases[project.id].accent[1] } as CSSProperties}>
       <main className="case-main" id="main-content" tabIndex={-1}>
         <motion.div {...portalEntry} className="scc-header" id="overview">
-          <CaseCard item={showcaseCases[project.id]} page />
-          <dl className="scc-facts" aria-label="Параметры проекта">
-            <div><dt>Роль</dt><dd>{project.discipline}</dd></div>
-            <div><dt>Платформа</dt><dd>{project.platform}</dd></div>
-            <div><dt>Ниша</dt><dd>{project.niche ?? project.tags.join(' · ')}</dd></div>
-          </dl>
+          <CaseHero item={showcaseCases[project.id]} facts={[
+            ['Роль', project.discipline],
+            ['Платформа', project.platform],
+            ['Ниша', project.niche ?? project.tags.join(' · ')],
+          ]} />
         </motion.div>
         <CaseSectionRail sections={railSections} />
         <div className="case-content" id="case-content">
           {groups.map((group) => (
             <div className="case-document-group" key={group.id}>
               <section className={`case-section case-document-section scc-section`} id={group.id} aria-labelledby={`${group.id}-title`}>
-                <h2 id={`${group.id}-title`} data-reveal="text">{group.title}</h2>
+                <h2 id={`${group.id}-title`}><RiseText text={t(group.title)} /></h2>
                 <CaseDocumentNodes nodes={group.nodes} projectId={project.id} groupId={group.id} />
               </section>
             </div>

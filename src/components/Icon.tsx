@@ -29,6 +29,16 @@ export type IconName =
   | 'close'
   | 'arrow-left'
   | 'sparkle'
+  | 'lock'
+  | 'shield'
+  | 'alert'
+  | 'key'
+  | 'bell'
+  | 'eye'
+  | 'layers'
+  | 'bolt'
+  | 'chat'
+  | 'flag'
 
 // Rounded, filled silhouettes share a single optical size.
 const paths: Record<Exclude<IconName, 'external' | 'arrow-up-right'>, string> = {
@@ -64,17 +74,34 @@ const paths: Record<Exclude<IconName, 'external' | 'arrow-up-right'>, string> = 
   close: 'M5 5l14 14M19 5 5 19',
   'arrow-left': 'M19 12H5m0 0 6-6m-6 6 6 6',
   sparkle: 'M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10Z',
+  lock: 'M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Zm3 4a1.5 1.5 0 0 0-1 2.6V18a1 1 0 0 0 2 0v-1.4a1.5 1.5 0 0 0-1-2.6Z',
+  shield: 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm3.7 7.3a1 1 0 0 1 0 1.4l-4 4a1 1 0 0 1-1.4 0l-2-2a1 1 0 1 1 1.4-1.4l1.3 1.3 3.3-3.3a1 1 0 0 1 1.4 0Z',
+  alert: 'M10.3 3.5a2 2 0 0 1 3.4 0l8 14A2 2 0 0 1 20 20.5H4a2 2 0 0 1-1.7-3l8-14ZM12 8a1 1 0 0 0-1 1v5a1 1 0 0 0 2 0V9a1 1 0 0 0-1-1Zm0 8.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z',
+  key: 'M15 2a7 7 0 0 0-6.7 9.1L2.6 16.8a2 2 0 0 0-.6 1.4V21a1 1 0 0 0 1 1h2.8a1 1 0 0 0 1-1v-1.2h1.4a1 1 0 0 0 1-1v-1.4h1.4l1.3-1.3A7 7 0 1 0 15 2Zm1.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z',
+  bell: 'M12 2a6 6 0 0 0-6 6v3.6L4.3 15a1.5 1.5 0 0 0 1.3 2.2h12.8a1.5 1.5 0 0 0 1.3-2.2L18 11.6V8a6 6 0 0 0-6-6Zm-2.8 17a3 3 0 0 0 5.6 0H9.2Z',
+  eye: 'M12 4C6.5 4 2.7 8 1.4 11.2a2 2 0 0 0 0 1.6C2.7 16 6.5 20 12 20s9.3-4 10.6-7.2a2 2 0 0 0 0-1.6C21.3 8 17.5 4 12 4Zm0 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z',
+  layers: 'M11.5 2.6a1 1 0 0 1 1 0l9 4.5a1 1 0 0 1 0 1.8l-9 4.5a1 1 0 0 1-1 0l-9-4.5a1 1 0 0 1 0-1.8l9-4.5Zm-8.1 9.2 8.1 4a1 1 0 0 0 1 0l8.1-4 .9.5a1 1 0 0 1 0 1.8l-9 4.5a1 1 0 0 1-1 0l-9-4.5a1 1 0 0 1 0-1.8l.9-.5Z',
+  bolt: 'M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.5L13.5 2Z',
+  chat: 'M5 3a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h2v3a1 1 0 0 0 1.6.8L13 18h6a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3H5Z',
+  flag: 'M5 2a1 1 0 0 0-1 1v18a1 1 0 0 0 2 0v-7h11.5a1 1 0 0 0 .8-1.6L15.5 9l2.8-3.4A1 1 0 0 0 17.5 4H6V3a1 1 0 0 0-1-1Z',
 }
 
 /** A filled glyph painted with a two-stop gradient (--glyph-a → --glyph-b), sized 1em to sit inside a line of text. */
-export function GradientIcon({ name, className = '' }: { name: Exclude<IconName, 'external' | 'arrow-up-right' | 'menu' | 'close' | 'arrow-left'>; className?: string }) {
+export type GradientIconName = Exclude<IconName, 'external' | 'arrow-up-right' | 'menu' | 'close' | 'arrow-left'>
+/* Some drawings sit off the centre of their 24 x 24 box (a bubble tail, a play triangle); this moves each one
+   so its visible shape is centred, and inline glyphs then line up with the text the same way */
+const centre: Partial<Record<GradientIconName, string>> = {
+  alert: 'translate(0 .6)', bell: 'translate(0 .6)', chat: 'translate(0 -.4)', check: 'translate(0 -.5)',
+  key: 'translate(.7 0)', layers: 'translate(0 1.4)', play: 'translate(-2.3 0)', status: 'translate(1.1 1.1)',
+}
+export function GradientIcon({ name, className = '' }: { name: GradientIconName; className?: string }) {
   const id = useId()
   return <svg className={`sc-gradient-glyph ${className}`} width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" style={{ stopColor: 'var(--glyph-a, #ffa6ec)' }} />
       <stop offset="1" style={{ stopColor: 'var(--glyph-b, #b28cff)' }} />
     </linearGradient></defs>
-    <path fillRule="evenodd" clipRule="evenodd" d={paths[name]} fill={`url(#${id})`} />
+    <path fillRule="evenodd" clipRule="evenodd" d={paths[name]} fill={`url(#${id})`} transform={centre[name]} />
   </svg>
 }
 

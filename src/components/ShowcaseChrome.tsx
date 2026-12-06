@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
 import { profile } from '../data/portfolio'
+import { MagneticLink } from './Motion'
 import { useLocale } from '../i18n/locale'
 import { trackEvent } from '../lib/analytics'
-import { Icon } from './Icon'
 
 /** Shared chrome of the showcase layout: settings, inner-page top bar, bottom fade and contact dock. */
 /** One pill showing the current language; a press switches to the other one. */
@@ -23,13 +23,15 @@ export function ShowcaseSettings() {
 export function ShowcaseTopBar({ to = '/', label = 'На главную' }: { to?: string; label?: string }) {
   const { t } = useLocale()
   return <header className="sc-topbar">
-    <Link className="sc-back" to={to} aria-label={t(label)} title={t(label)}><Icon name="arrow-left" /></Link>
+    {/* A grey pill pinned to the top centre, so the way back is always one tap away */}
+    <Link className="sc-back" to={to} aria-label={t(label)}>{t('Назад')}</Link>
     <ShowcaseSettings />
   </header>
 }
 
 export function ShowcaseBottomFade() {
-  return <div className="sc-bottom-fade" aria-hidden="true" />
+  const layers = <><i /><i /><i /><i /></>
+  return <><div className="sc-top-fade" aria-hidden="true">{layers}</div><div className="sc-bottom-fade" aria-hidden="true">{layers}</div></>
 }
 
 /* Filled glyphs with very soft corners for the dock; cut-outs use even-odd paths, so they work on any background. */
@@ -51,14 +53,14 @@ export function ShowcaseDock() {
     <div className="sc-dock-group">
       {/* CV stays visible but inactive until profile.cv points to a real file; then it becomes a link. */}
       {profile.cv
-        ? <a className="sc-dock-link" href={profile.cv} aria-label={t('Резюме')} target="_blank" rel="noreferrer" onClick={() => trackEvent('resume_click', { location: 'dock' })}><DockIcon name="cv" /><span>{t('Резюме')}</span></a>
+        ? <MagneticLink className="sc-dock-link" href={profile.cv} aria-label={t('Резюме')} target="_blank" rel="noreferrer" onClick={() => trackEvent('resume_click', { location: 'dock' })}><DockIcon name="cv" /><span>{t('Резюме')}</span></MagneticLink>
         : <span className="sc-dock-link sc-dock-link--soon" title={`${t('Резюме')} — ${t('скоро')}`}><DockIcon name="cv" /><span>{t('Резюме')}</span><span className="sr-only"> — {t('скоро')}</span></span>}
-      <a className="sc-dock-link" href={profile.email} aria-label={t('Почта')} onClick={() => trackEvent('email_click', { location: 'dock' })}><DockIcon name="mail" /><span>{t('Почта')}</span></a>
-      <a className="sc-dock-link" href={profile.linkedin} aria-label="LinkedIn" target="_blank" rel="noreferrer" onClick={() => trackEvent('linkedin_click', { location: 'dock' })}><DockIcon name="linkedin" /><span>LinkedIn</span></a>
+      <MagneticLink className="sc-dock-link" href={profile.email} aria-label={t('Почта')} onClick={() => trackEvent('email_click', { location: 'dock' })}><DockIcon name="mail" /><span>{t('Почта')}</span></MagneticLink>
+      <MagneticLink className="sc-dock-link" href={profile.linkedin} aria-label="LinkedIn" target="_blank" rel="noreferrer" onClick={() => trackEvent('linkedin_click', { location: 'dock' })}><DockIcon name="linkedin" /><span>LinkedIn</span></MagneticLink>
     </div>
-    <a className="sc-dock-group sc-dock-link sc-dock-telegram" href={profile.telegram} target="_blank" rel="noreferrer" onClick={telegram}>
+    <MagneticLink className="sc-dock-group sc-dock-link sc-dock-telegram" href={profile.telegram} target="_blank" rel="noreferrer" onClick={telegram}>
       <DockIcon name="telegram" /><span>{t('Телеграм')}</span>
-    </a>
+    </MagneticLink>
   </nav>
 }
 
