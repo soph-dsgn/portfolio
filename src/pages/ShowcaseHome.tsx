@@ -153,7 +153,7 @@ function useConceptVideo(id: string, autoplay: boolean, observer: IntersectionOb
   }, [playing, visible])
   const index = conceptVideos.findIndex(entry => entry.id === id) + 1
   const title = item ? t(item.title) : ''
-  const media = item && <video ref={video} src={asset(`/optimized/concepts/videos/${index}-960.mp4`)}
+  const media = item && <video ref={video} src={asset(`/optimized/concepts/videos/${index}-960.mp4?v=20261207`)}
     poster={conceptPosters[id] ? asset(conceptPosters[id]) : item.poster} muted loop playsInline
     preload="none" width="960" height="720" aria-hidden="true" tabIndex={-1} />
   const control = <button type="button" className="sc-play" aria-pressed={playing} aria-label={t(playing ? 'Пауза' : 'Воспроизвести') + ': ' + title}
