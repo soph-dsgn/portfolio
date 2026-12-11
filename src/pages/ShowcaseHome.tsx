@@ -5,11 +5,11 @@ import { useLocale } from '../i18n/locale'
 import { trackEvent } from '../lib/analytics'
 import { publicAsset } from '../lib/publicAsset'
 import { Icon } from '../components/Icon'
-import { ShowcaseFooter, ShowcaseSettings } from '../components/ShowcaseChrome'
+import { ContactCta, ShowcaseFooter, ShowcaseSettings } from '../components/ShowcaseChrome'
 import { CaseTile, SoonTile } from '../components/ShowcaseCase'
 import { showcaseCases } from '../data/showcaseCases'
 import { useUISound } from '../lib/soundContext'
-import { Magnetic, RiseText } from '../components/Motion'
+import { RiseText } from '../components/Motion'
 import { popIn } from '../lib/pointerMotion'
 
 const ease = [0.22, 1, 0.36, 1] as const
@@ -413,20 +413,6 @@ function ExperienceGrid() {
         </ul>
       </article>
     </div>
-  </section>
-}
-
-/* ---------- Closing call to action: the title, one line of copy, one button to Telegram ---------- */
-
-function ContactCta() {
-  const { t } = useLocale()
-  const telegram = () => { trackEvent('contact_click', { location: 'cta' }); trackEvent('telegram_click', { location: 'cta' }) }
-  return <section className="sc-cta" aria-labelledby="sc-cta-title">
-    <h2 id="sc-cta-title"><RiseText text={t('Ищете дизайнера в команду?')} /></h2>
-    <p>{t('Давайте познакомимся — расскажу про опыт и узнаю про ваши задачи. Быстрее всего отвечаю в Телеграме')}</p>
-    <Magnetic strength={14}>
-      <a className="sc-cta-button" href={profile.telegram} target="_blank" rel="noreferrer" onClick={telegram}>{t('Познакомиться')}</a>
-    </Magnetic>
   </section>
 }
 

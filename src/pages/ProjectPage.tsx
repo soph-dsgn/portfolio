@@ -16,6 +16,7 @@ import { visualsAfter } from '../data/caseVisuals'
 import { CaseEditorialText } from '../components/CaseEditorialText'
 import { CaseInlineMedia } from '../components/CaseInlineMedia'
 import { Footer } from '../components/Footer'
+import { ContactCta } from '../components/ShowcaseChrome'
 import { audienceStatementLength, isNarrativeLead } from '../lib/caseEditorial'
 import { skywalletMediaAfter } from '../data/skywalletMedia'
 import { partnerPortalMediaAfter } from '../data/partnerPortalMedia'
@@ -208,6 +209,7 @@ export function ProjectPage() {
             </div>
           ))}
         </div>
+        <ContactCta location="case-cta" />
       </main>
       <Footer variant="case" />
     </div></Typography>

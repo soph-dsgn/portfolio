@@ -167,9 +167,10 @@ html .case-shell--editorial .case-results { gap: calc(16 * var(--u)); }
 html .case-shell--editorial .case-results > div { min-height: 0; padding: calc(36 * var(--u)) calc(32 * var(--u)); border-radius: var(--r-l); background: var(--sc-raised); }
 html .case-shell--editorial .case-results dt { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 500; letter-spacing: 0; }
 html .case-shell--editorial .case-results dd { margin-top: calc(10 * var(--u)); color: var(--sc-muted); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: 500; }
-/* Same step as between case sections: the last section ends, the footer row follows */
-html .case-shell > .sc-site-footer { margin-top: calc(97 * var(--u)); }
-/* In a case the closing dot field starts at the Results section and runs under the footer to the page end */
+.case-main > .sc-cta { width: min(100%, var(--W)); margin: calc(60 * var(--u)) auto 0; }
+html .case-shell > .sc-site-footer { margin-top: calc(48 * var(--u)); }
+/* The closing dot field in cases already extends from Results through the footer. */
+.case-main > .sc-cta::before,
 html .case-shell > .sc-site-footer::before { content: none; }
 html .case-shell--editorial #final { position: relative; }
 html .case-shell--editorial #final::before {
@@ -295,7 +296,8 @@ html .copyright-document section > h2 + * { margin-top: 0; }
   html .case-shell--editorial .case-results > div { padding: 18px; border-radius: var(--r-m); }
   html .case-shell--editorial .case-results dt { font-size: var(--fs-h2); line-height: var(--lh-h2); }
   html .case-shell--editorial .case-results dd { font-size: var(--fs-caption); line-height: var(--lh-caption); }
-  html .case-shell > .sc-site-footer { margin-top: 44px; }
+  .case-main > .sc-cta { margin-top: 36px; }
+  html .case-shell > .sc-site-footer { margin-top: 24px; }
   .copyright-document { gap: 44px; padding-top: 24px; }
   .copyright-intro { gap: 10px; }
   .copyright-document h1 { font-size: var(--fs-display); line-height: var(--lh-display); }

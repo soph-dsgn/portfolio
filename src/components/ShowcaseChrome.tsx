@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { profile } from '../data/portfolio'
-import { MagneticLink } from './Motion'
+import { Magnetic, MagneticLink, RiseText } from './Motion'
 import { useLocale } from '../i18n/locale'
 import { trackEvent } from '../lib/analytics'
 
@@ -62,6 +62,18 @@ export function ShowcaseDock() {
       <DockIcon name="telegram" /><span>{t('Телеграм')}</span>
     </MagneticLink>
   </nav>
+}
+
+export function ContactCta({ location = 'cta' }: { location?: string }) {
+  const { t } = useLocale()
+  const telegram = () => { trackEvent('contact_click', { location }); trackEvent('telegram_click', { location }) }
+  return <section className="sc-cta" aria-labelledby="sc-cta-title">
+    <h2 id="sc-cta-title"><RiseText text={t('Ищете дизайнера в команду?')} /></h2>
+    <p>{t('Давайте познакомимся — расскажу про опыт и узнаю про ваши задачи. Быстрее всего отвечаю в Телеграме')}</p>
+    <Magnetic strength={14}>
+      <a className="sc-cta-button" href={profile.telegram} target="_blank" rel="noreferrer" onClick={telegram}>{t('Познакомиться')}</a>
+    </Magnetic>
+  </section>
 }
 
 /** Plain text footer: an invitation with contact links on one side, credits and legal links below. Shared by every page. */
