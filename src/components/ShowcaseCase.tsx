@@ -8,6 +8,8 @@ import type { ShowcaseCase } from '../data/showcaseCases'
 import { accentMetrics } from '../lib/textAccent'
 import { popIn, usePointerLean, usePointerMotion } from '../lib/pointerMotion'
 import { RiseText } from './Motion'
+import { Icon } from './Icon'
+import { useViewportVideo } from '../hooks/useViewportVideo'
 
 const asset = (path: string) => publicAsset(path)
 
@@ -30,6 +32,20 @@ function useTileLean() {
     : { style: {}, handlers: {}, art: {} }
 }
 
+function CaseTileVideo({ cover, brand }: { cover: NonNullable<ShowcaseCase['tileVideo']>; brand: string }) {
+  const { t } = useLocale()
+  const { video, playing, toggle } = useViewportVideo(0.5)
+  return <div className="sc-tile-media">
+    <div className="sc-tile-art sc-tile-art--video" aria-hidden="true">
+      <video ref={video} src={asset(cover.src)} poster={asset(cover.poster)} preload="none" muted loop playsInline />
+    </div>
+    <button className="sc-play" type="button" onClick={toggle}
+      aria-label={t(playing ? 'Пауза' : 'Воспроизвести') + ': ' + brand}>
+      <Icon name={playing ? 'pause' : 'play'} />
+    </button>
+  </div>
+}
+
 /* ---------- Home tile: name and year, the art on a case-coloured panel, one headline metric ---------- */
 
 export function CaseTile({ item }: { item: ShowcaseCase }) {
@@ -49,10 +65,12 @@ export function CaseTile({ item }: { item: ShowcaseCase }) {
       <h2 id={`sc-${item.id}`}><Link to={to} onClick={open}>{item.brand}</Link></h2>
       <span className="sc-tile-tag">{item.platform}</span>
     </header>
-    <div className="sc-tile-art" aria-hidden="true">
-      <motion.img src={art(1280)} srcSet={`${art(640)} 640w, ${art(1280)} 1280w`} sizes="(max-width: 899px) 90vw, 640px"
-        width={picture.width} height={picture.height} alt="" loading="lazy" decoding="async" {...lean.art} />
-    </div>
+    {item.tileVideo
+      ? <CaseTileVideo cover={item.tileVideo} brand={item.brand} />
+      : <div className="sc-tile-art" aria-hidden="true">
+        <motion.img src={art(1280)} srcSet={`${art(640)} 640w, ${art(1280)} 1280w`} sizes="(max-width: 639px) 90vw, 640px"
+          width={picture.width} height={picture.height} alt="" loading="lazy" decoding="async" {...lean.art} />
+      </div>}
     {metric && <p className="sc-tile-metric">{accentMetrics(t(typeof metric === 'string' ? metric : metric.text), 'sc-metric-badge')}</p>}
   </motion.article>
 }

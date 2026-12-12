@@ -11,6 +11,7 @@ import { showcaseCases } from '../data/showcaseCases'
 import { useUISound } from '../lib/soundContext'
 import { RiseText } from '../components/Motion'
 import { popIn } from '../lib/pointerMotion'
+import { useViewportVideo } from '../hooks/useViewportVideo'
 
 const ease = [0.22, 1, 0.36, 1] as const
 const asset = (path: string) => publicAsset(path)
@@ -129,41 +130,23 @@ const conceptVideos = projects.find(project => project.id === 'concepts')?.video
 const conceptOrder = ['uglycash', 'sales-analytics', 'train-tickets', 'visual-collection', 'calendar', 'energy', 'messenger']
 const conceptPosters: Record<string, string> = { 'sales-analytics': '/optimized/concepts/poster-2-960.jpg' }
 
-/** Muted looping concept preview: plays only while on screen and while the visitor has not paused it. */
-function useConceptVideo(id: string, autoplay: boolean, observer: IntersectionObserverInit) {
+function useConceptVideo(id: string) {
   const { t } = useLocale()
-  const video = useRef<HTMLVideoElement>(null)
   const item = conceptVideos.find(entry => entry.id === id)
-  const [playing, setPlaying] = useState(() => autoplay && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [visible, setVisible] = useState(false)
-  const { rootMargin, threshold } = observer
-  useEffect(() => {
-    const element = video.current
-    if (!element) return
-    const watcher = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin, threshold })
-    watcher.observe(element)
-    return () => watcher.disconnect()
-  }, [rootMargin, threshold])
-  useEffect(() => {
-    const element = video.current
-    if (!element) return
-    // AbortError only means a pause() overtook play(); a refused autoplay leaves the play button visible.
-    if (playing && visible) element.play().catch((error: DOMException) => { if (error.name === 'NotAllowedError') setPlaying(false) })
-    else element.pause()
-  }, [playing, visible])
+  const { video, playing, toggle } = useViewportVideo(0.6)
   const index = conceptVideos.findIndex(entry => entry.id === id) + 1
   const title = item ? t(item.title) : ''
   const media = item && <video ref={video} src={asset(`/optimized/concepts/videos/${index}-960.mp4?v=20261207`)}
     poster={conceptPosters[id] ? asset(conceptPosters[id]) : item.poster} muted loop playsInline
     preload="none" width="960" height="720" aria-hidden="true" tabIndex={-1} />
   const control = <button type="button" className="sc-play" aria-pressed={playing} aria-label={t(playing ? 'Пауза' : 'Воспроизвести') + ': ' + title}
-    onClick={() => setPlaying(value => !value)}><Icon name={playing ? 'pause' : 'play'} /></button>
+    onClick={toggle}><Icon name={playing ? 'pause' : 'play'} /></button>
   return { item, title, media, control }
 }
 
 function ConceptSlide({ id, onOpen }: { id: string; onOpen: () => void }) {
   const { t } = useLocale()
-  const { item, title, media, control } = useConceptVideo(id, true, { threshold: 0.6 })
+  const { item, title, media, control } = useConceptVideo(id)
   if (!item) return null
   return <figure className="sc-slide sc-slide--video">
     {media}
@@ -427,7 +410,8 @@ export function ShowcaseHome() {
         <div className="sc-tiles">
           <Reveal><CaseTile item={showcaseCases['partner-portal']} /></Reveal>
           <Reveal delay={0.08}><CaseTile item={showcaseCases.skywallet} /></Reveal>
-          <Reveal delay={0.16}><SoonTile brand="TMA" platform="Telegram" accent={['#5fd0ff', '#2973ff']} company={showcaseCases.skywallet.company} /></Reveal>
+          <Reveal delay={0.16}><SoonTile brand="TMA" platform="Telegram" accent={showcaseCases.skywallet.accent} company={showcaseCases.skywallet.company} /></Reveal>
+          <Reveal delay={0.24}><SoonTile brand="White Label" platform="Web" accent={showcaseCases['partner-portal'].accent} company={showcaseCases['partner-portal'].company} /></Reveal>
         </div>
         <Reveal className="sc-gap"><ConceptSlider /></Reveal>
         <Reveal className="sc-gap sc-gap--wide"><ExperienceGrid /></Reveal>

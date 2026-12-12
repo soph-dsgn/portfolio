@@ -977,8 +977,8 @@ html.prism-cursor-on:not(:has(dialog[open])) :is(input, textarea, [contenteditab
 /* modal dialogs sit in the top layer above the prism, so they keep the native pointer */
 html:has(dialog[open]) .prism-cursor { display: none; }
 
-/* ---------- Home case tiles: three in a row; name and year on top, the art on a grainy silk panel in the case colours, one line below ---------- */
-.sc-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+/* ---------- Home case tiles: two per row; name and year on top, the art on a grainy silk panel in the case colours, one line below ---------- */
+.sc-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .sc-tile {
   position: relative;
   display: flex;
@@ -1035,6 +1035,12 @@ html:has(dialog[open]) .prism-cursor { display: none; }
 .sc-tile--wide-art .sc-tile-art img { left: 5%; top: 50%; width: 90%; translate: 0 -50%; }
 /* Full-bleed cover: the picture is the whole panel */
 .sc-tile--cover-art .sc-tile-art img { inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.08; }
+.sc-tile-media { position: relative; }
+.sc-tile-art--video { background: var(--sc-media); }
+.sc-tile-art--video::before { content: none; }
+.sc-tile-art--video video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sc-tile-media .sc-play { right: 12px; bottom: 12px; width: 44px; height: 44px; }
+.sc-tile-media .sc-play svg { width: 16px; height: 16px; }
 /* Coming soon: no link, a frosted label in the middle of the panel */
 .sc-tile--soon .sc-tile-art { display: grid; place-items: center; }
 .sc-tile-soon {
@@ -1134,7 +1140,7 @@ html:has(dialog[open]) .prism-cursor { display: none; }
 @media (prefers-reduced-motion: reduce) { .sc-tile-art img, .sc-cta-button { transition: none; } }
 
 @media (max-width: 899px) {
-  .sc-tiles { grid-template-columns: 1fr; gap: 12px; }
+  .sc-tiles { gap: 12px; }
   .sc-tile-head { padding: 18px 20px; }
   .sc-tile-metric { padding: 18px 20px 22px; }
   .sc-lore { grid-template-columns: 1fr; gap: 12px; }
@@ -1146,6 +1152,10 @@ html:has(dialog[open]) .prism-cursor { display: none; }
   .sc-lore-skills { margin-top: 14px !important; }
   .sc-cta h2 { margin-top: 24px !important; }
   .sc-cta-button { width: 100%; max-width: 320px; height: 48px; margin-top: 28px; border-radius: 20px; }
+}
+
+@media (max-width: 639px) {
+  .sc-tiles { grid-template-columns: 1fr; }
 }
 
 /* ---------- Motion helpers (components/Motion.tsx) ---------- */
