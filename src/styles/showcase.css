@@ -483,54 +483,6 @@ html body { background: transparent; }
 }
 
 
-/* ---------- Drag slider ---------- */
-.sc-slider { width: 100vw; margin-left: calc(50% - 50vw); }
-.sc-slider-view {
-  position: relative;
-  height: calc(620 * var(--u));
-  overflow: hidden;
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-}
-.sc-slider-view.is-dragging { cursor: grabbing; }
-.sc-slider-view:focus-visible { outline: 2px solid var(--sc-blue); outline-offset: -4px; }
-.sc-slider-track {
-  position: absolute;
-  top: 0;
-  left: calc((100% - var(--W)) / 2);
-  display: flex;
-  gap: calc(16 * var(--u));
-  height: 100%;
-  width: max-content;
-  will-change: transform;
-}
-.sc-slide {
-  position: relative;
-  flex: none;
-  height: 100%;
-  aspect-ratio: 4 / 3;
-  margin: 0;
-  overflow: hidden;
-  border-radius: var(--r-l);
-  background: var(--sc-media);
-}
-.sc-slide video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
-.sc-slide-open {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 0;
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
-  cursor: zoom-in;
-}
-.sc-slide-open:focus-visible { outline: 3px solid var(--sc-blue); outline-offset: -3px; }
-.sc-slide video { transition: transform .5s var(--sc-ease); }
-.sc-slide:hover video { transform: scale(1.03); }
-.sc-slider-view.is-dragging .sc-slide-open { cursor: grabbing; }
-
 html:has(.sc-preview[open]) { overflow: hidden; }
 /* Full-screen transparent dialog: the page behind is frosted like the dock glass, the card floats on top. */
 .sc-preview {
@@ -874,9 +826,6 @@ html .privacy-banner :is(a, button):focus-visible { outline: 2px solid var(--sc-
   .sc-case--wide-art .sc-case-art { top: auto; right: auto; left: auto; width: auto; height: auto; margin: 0 24px; transform: none; }
   .sc-case--wide-art .sc-case-art img { width: 100%; margin: 0; }
 
-  .sc-slider-view { height: min(240px, calc((100vw - 48px) * .75)); }
-  .sc-slider-track { left: 16px; gap: 10px; }
-  .sc-slide { border-radius: var(--r-m); }
   .sc-preview-stage { padding: 72px 12px 96px; }
   .sc-preview-card { width: 100%; }
   .sc-preview-tilt { border-radius: var(--r-m); }
@@ -918,97 +867,7 @@ html .privacy-banner :is(a, button):focus-visible { outline: 2px solid var(--sc-
   .sc-case-art img,
 .sc-preview[open]::backdrop,
 .sc-preview-bar { animation: none; }
-  .sc-slide video { transition: none; }
 }
-
-/* ---------- Home case tiles: two per row; name and year on top, the art on a grainy silk panel in the case colours, one line below ---------- */
-.sc-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.sc-tile {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  border-radius: var(--r-xl);
-  background: var(--sc-card);
-  overflow: hidden;
-}
-.sc-tile-head { display: flex; align-items: center; gap: 10px; padding: 20px 22px; }
-.sc-tile-logo { flex: none; width: 32px; height: 32px; border-radius: 34%; object-fit: cover; }
-.sc-tile-head h2 { flex: 1; min-width: 0; font-size: 17px; line-height: 1.3; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* The name's link covers the whole tile */
-.sc-tile-head h2 a::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
-.sc-tile-head h2 a:focus-visible { outline: none; }
-.sc-tile:has(h2 a:focus-visible) { outline: 2px solid var(--sc-blue); outline-offset: 4px; }
-.sc-tile-tag {
-  flex: none;
-  padding: 5px 10px 4px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--case-b) 22%, var(--sc-raised));
-  color: color-mix(in srgb, var(--case-a), #fff 35%);
-  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  font-size: var(--fs-caption);
-  line-height: 1.2;
-  font-weight: 600;
-  letter-spacing: .04em;
-}
-/* Silk: a deep case-colour base, two soft light folds, a white mist rising from a corner and film grain on top */
-.sc-tile-art {
-  position: relative;
-  isolation: isolate;
-  aspect-ratio: 4 / 3;
-  border-radius: var(--r-l);
-  background:
-    radial-gradient(75% 50% at 12% 108%, rgb(255 255 255 / .8), rgb(255 255 255 / .25) 45%, transparent 72%),
-    linear-gradient(122deg, transparent 30%, color-mix(in srgb, var(--case-a) 70%, #fff) 47%, transparent 63%),
-    linear-gradient(148deg, transparent 52%, color-mix(in srgb, var(--case-a) 55%, transparent) 68%, transparent 84%),
-    radial-gradient(110% 80% at 95% 0%, color-mix(in srgb, var(--case-b), #000 22%), transparent 72%),
-    color-mix(in srgb, var(--case-b), #000 6%);
-  overflow: hidden;
-}
-.sc-tile-art::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: .32;
-  mix-blend-mode: soft-light;
-}
-.sc-tile-art img { position: absolute; left: 7%; top: 12%; width: 86%; height: auto; }
-/* Wide art (browser + phone): the whole picture fits, centred in the panel */
-.sc-tile--wide-art .sc-tile-art img { left: 5%; top: 50%; width: 90%; translate: 0 -50%; }
-/* Full-bleed cover: the picture is the whole panel */
-.sc-tile--cover-art .sc-tile-art img { inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.08; }
-.sc-tile-art--video { background: var(--sc-media); }
-.sc-tile-art--video::before { content: none; }
-.sc-tile-art--video video { display: block; width: 100%; height: 100%; object-fit: contain; }
-/* Coming soon: no link, a frosted label in the middle of the panel */
-.sc-tile--soon .sc-tile-art { display: grid; place-items: center; }
-.sc-tile-soon {
-  padding: 8px 16px;
-  border-radius: var(--r-xs);
-  background: rgb(255 255 255 / .3);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .35);
-  backdrop-filter: blur(8px);
-  color: #fff;
-  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  font-size: 16px;
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  text-shadow: 0 1px 8px rgb(0 0 0 / .18);
-}
-.sc-tile-metric {
-  margin: 0;
-  padding: 20px 22px 24px;
-  text-align: center;
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-  font-weight: 500;
-  color: var(--sc-muted);
-}
-.sc-tile-metric .sc-metric-badge { margin-left: .2em; }
 
 /* ---------- Experience: mark and title, jobs card on the left, course cards on the right ---------- */
 .sc-lore {
@@ -1078,12 +937,9 @@ html .privacy-banner :is(a, button):focus-visible { outline: 2px solid var(--sc-
 .sc-cta-button:hover { transform: translateY(-2px); filter: brightness(1.06); }
 .sc-cta-button:active { transform: translateY(0); }
 .sc-cta-button:focus-visible { outline: 2px solid var(--sc-blue); outline-offset: 4px; }
-@media (prefers-reduced-motion: reduce) { .sc-tile-art img, .sc-cta-button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .sc-cta-button { transition: none; } }
 
 @media (max-width: 899px) {
-  .sc-tiles { gap: 12px; }
-  .sc-tile-head { padding: 18px 20px; }
-  .sc-tile-metric { padding: 18px 20px 22px; }
   .sc-lore { grid-template-columns: 1fr; gap: 12px; }
   .sc-lore-center { margin-bottom: 16px; }
   .sc-lore-card { padding: 16px; border-radius: var(--r-l); }
@@ -1095,9 +951,6 @@ html .privacy-banner :is(a, button):focus-visible { outline: 2px solid var(--sc-
   .sc-cta-button { width: 100%; max-width: 320px; height: 48px; margin-top: 28px; border-radius: 20px; }
 }
 
-@media (max-width: 639px) {
-  .sc-tiles { grid-template-columns: 1fr; }
-}
 
 /* ---------- Motion helpers (components/Motion.tsx) ---------- */
 /* Each word rises out of its own mask; the padding keeps descenders inside it */

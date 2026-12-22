@@ -1,8 +1,8 @@
-import { motion, useReducedMotion, useSpring, type MotionValue } from 'framer-motion'
+import { useEffect } from 'react'
+import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from 'framer-motion'
 import { StampLayer } from './StudioStickers'
 import { profile } from '../data/portfolio'
 import { useLocale } from '../i18n/locale'
-import { motionTokens } from '../lib/motion'
 import { StudioNav } from './StudioNav'
 
 // Crossfade fixed blur levels across the pen strokes. The same gradient
@@ -13,25 +13,40 @@ const passes = [
   { id: 'sharp', blur: 2, color: '#b5d7ff', weights: [0, 0, .04, .54, 1] },
 ]
 
+// Each stroke gets a share of the same pen movement proportional to its length.
+// A short overlap lets the next stroke fade in before the previous tip stops.
 const strokes = [
-  'M216 136 C276 17 95 54 54 214 C17 367 217 287 289 174',
-  'M337 145 C281 110 190 288 282 287 C354 286 392 119 326 146 C300 161 362 233 454 167',
-  'M510 164 C468 80 372 273 438 284 C514 296 564 86 567 61 L480 350',
-  'M543 194 C671 21 695 283 544 278 C621 290 666 229 722 166',
-  'M800 166 C760 80 632 289 717 284 C763 282 806 189 821 147 C777 288 810 331 905 216',
+  { start: 0, end: .24, d: 'M216 136 C276 17 95 54 54 214 C17 367 217 287 289 174' },
+  { start: .195, end: .41, d: 'M337 145 C281 110 190 288 282 287 C354 286 392 119 326 146 C300 161 362 233 454 167' },
+  { start: .365, end: .65, d: 'M510 164 C468 80 372 273 438 284 C514 296 564 86 567 61 L480 350' },
+  { start: .605, end: .80, d: 'M543 194 C671 21 695 283 544 278 C621 290 666 229 722 166' },
+  { start: .76, end: 1, d: 'M800 166 C760 80 632 289 717 284 C763 282 806 189 821 147 C777 288 810 331 905 216' },
 ]
+
+function PenStroke({ stroke, progress }: { stroke: typeof strokes[number]; progress: MotionValue<number> }) {
+  const { start, end, d } = stroke
+  const pathLength = useTransform(progress, [start, end], [0, 1])
+  const opacity = useTransform(progress, [start, start + .05], [0, 1])
+  return <motion.path d={d} style={{ pathLength, opacity }} />
+}
 
 function Signature({ focus }: { focus: MotionValue<number> }) {
   const reduced = useReducedMotion()
+  const progress = useMotionValue(reduced ? 1 : 0)
+
+  useEffect(() => {
+    if (reduced) {
+      progress.set(1)
+      return
+    }
+    const drawing = animate(progress, 1, { duration: 1.65, ease: [.3, .08, .68, 1] })
+    return () => drawing.stop()
+  }, [progress, reduced])
+
   return <svg className="signature" viewBox="0 0 940 390" aria-hidden="true">
     <defs>
       <g id="lettering" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="60">
-        {strokes.map((d, index) => <motion.path key={index} d={d}
-          initial={reduced ? false : { pathLength: 0, opacity: 0 }}
-          animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ delay: index * motionTokens.captionDelay, duration: motionTokens.reveal,
-            ease: motionTokens.ease, opacity: { delay: index * motionTokens.captionDelay, duration: motionTokens.micro } }}
-        />)}
+        {strokes.map(stroke => <PenStroke key={stroke.d} stroke={stroke} progress={progress} />)}
       </g>
       {passes.map(({ id, weights }) => <linearGradient key={id} id={'fade-' + id}
         gradientUnits="userSpaceOnUse" x1="0" x2="1100" spreadMethod="reflect">

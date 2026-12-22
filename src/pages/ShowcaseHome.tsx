@@ -3,7 +3,7 @@ import { useMotionSystem } from '../lib/motion'
 import { SignatureHero } from '../components/SignatureHero'
 import '../styles/studio.css'
 import '../styles/studioMotion.css'
-import { Children, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion'
 import { profile, projects } from '../data/portfolio'
 import { useLocale } from '../i18n/locale'
@@ -23,31 +23,30 @@ const asset = (path: string) => publicAsset(path)
 /* ---------- UI concepts: shared data and playback ---------- */
 
 const conceptVideos = projects.find(project => project.id === 'concepts')?.videos ?? []
-/** Slider order as the author set it. */
-const conceptOrder = ['uglycash', 'sales-analytics', 'train-tickets', 'visual-collection', 'calendar', 'energy', 'messenger']
+/** The gallery and the full-screen preview share this order. */
+const conceptOrder = [
+  { id: 'uglycash', drift: -5 },
+  { id: 'sales-analytics', drift: 6 },
+  { id: 'train-tickets', drift: -13 },
+  { id: 'visual-collection', drift: 9 },
+  { id: 'calendar', drift: -6 },
+  { id: 'energy', drift: -10 },
+  { id: 'messenger', drift: 6 },
+]
 const conceptPosters: Record<string, string> = { 'sales-analytics': '/optimized/concepts/poster-2-960.jpg' }
 
-function useConceptVideo(id: string) {
+function ConceptCover({ id, onOpen }: { id: string; onOpen: () => void }) {
   const { t } = useLocale()
-  const item = conceptVideos.find(entry => entry.id === id)
-  const { video } = useViewportVideo(0.6)
-  const index = conceptVideos.findIndex(entry => entry.id === id) + 1
-  const title = item ? t(item.title) : ''
-  const media = item && <video ref={video} src={asset(`/optimized/concepts/videos/${index}-960.mp4?v=20261207`)}
-    poster={conceptPosters[id] ? asset(conceptPosters[id]) : item.poster} muted loop playsInline
-    preload="none" width="960" height="720" aria-hidden="true" tabIndex={-1} />
-  return { item, title, media }
-}
-
-function ConceptSlide({ id, onOpen }: { id: string; onOpen: () => void }) {
-  const { t } = useLocale()
-  const { item, title, media } = useConceptVideo(id)
+  const index = conceptVideos.findIndex(entry => entry.id === id)
+  const item = conceptVideos[index]
+  const { video } = useViewportVideo(0.25)
   if (!item) return null
-  return <figure className="sc-slide sc-slide--video">
-    {media}
-    <button type="button" className="sc-slide-open" data-sound-skip aria-label={t('Открыть превью') + ': ' + title} aria-haspopup="dialog"
-      onClick={event => { if (event.currentTarget.closest<HTMLElement>('.sc-slider-view')?.dataset.dragged !== 'true') onOpen() }} />
-  </figure>
+  return <button type="button" className="work-cover sc-slide-open" data-sound-skip
+    aria-label={t('Открыть превью') + ': ' + t(item.title)} aria-haspopup="dialog" onClick={onOpen}>
+    <video ref={video} src={asset(`/optimized/concepts/videos/${index + 1}-960.mp4?v=20261207`)}
+      poster={conceptPosters[id] ? asset(conceptPosters[id]) : item.poster} muted loop playsInline
+      preload="none" width="960" height="720" aria-hidden="true" tabIndex={-1} />
+  </button>
 }
 
 /** Card that leans toward the cursor in 3D (±3.5°, 4px drift, 1.008 scale), easing back when the pointer leaves. */
@@ -79,7 +78,7 @@ function ConceptPreview({ index, direction, onClose, onStep }: {
   const video = useRef<HTMLVideoElement>(null)
   const swipe = useRef<{ x: number; y: number } | null>(null)
   const tilt = useTiltCard()
-  const item = conceptVideos.find(entry => entry.id === conceptOrder[index])
+  const item = conceptVideos.find(entry => entry.id === conceptOrder[index].id)
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
     const element = dialog.current
@@ -133,115 +132,34 @@ function ConceptPreview({ index, direction, onClose, onStep }: {
   </dialog>
 }
 
-/* ---------- Drag slider (UI concepts) ---------- */
-
-
-/** Pointer drag with inertia, rubber-band edges and wheel/trackpad scrolling — the reference slider's physics. */
-function useDragTrack() {
-  const view = useRef<HTMLDivElement>(null)
-  const track = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const viewport = view.current, rail = track.current
-    if (!viewport || !rail) return
-    const rubber = 0.55, maxVelocity = 28, friction = 0.93
-    let x = 0, low = 0, velocity = 0, dragging = false, startX = 0, startOffset = 0, lastX = 0, lastTime = 0, frame = 0
-    const apply = () => { rail.style.transform = `translate3d(${x}px,0,0)` }
-    const clamp = (value: number) => Math.min(0, Math.max(low, value))
-    const layout = () => { low = Math.min(0, viewport.clientWidth - rail.offsetWidth - rail.offsetLeft * 2); x = clamp(x); apply() }
-    const stop = () => { cancelAnimationFrame(frame); frame = 0; velocity = 0 }
-    const glide = () => {
-      if (Math.abs(velocity) < 0.2) return
-      const next = x + velocity
-      if (next > 0 || next < low) { x = clamp(next); apply(); return }
-      x = next; velocity *= friction; apply(); frame = requestAnimationFrame(glide)
-    }
-    const springTo = (target: number) => {
-      stop()
-      const from = x, distance = target - x, started = performance.now()
-      const step = () => {
-        const progress = Math.min(1, (performance.now() - started) / 520)
-        x = from + distance * (1 - (1 - progress) ** 3); apply()
-        if (progress < 1) frame = requestAnimationFrame(step)
-      }
-      step()
-    }
-    const down = (event: PointerEvent) => {
-      if (event.button !== 0) return
-      stop(); dragging = true; startX = lastX = event.clientX; startOffset = x; lastTime = performance.now()
-      viewport.dataset.dragged = 'false'
-    }
-    const move = (event: PointerEvent) => {
-      if (!dragging) return
-      const now = performance.now()
-      velocity = (event.clientX - lastX) / Math.max(1, now - lastTime) * 16
-      lastX = event.clientX; lastTime = now
-      if (Math.abs(event.clientX - startX) > 4 && !viewport.classList.contains('is-dragging')) {
-        viewport.classList.add('is-dragging')
-        viewport.dataset.dragged = 'true'
-        try { viewport.setPointerCapture(event.pointerId) } catch { /* pointer already released */ }
-      }
-      const raw = startOffset + event.clientX - startX
-      x = raw > 0 ? raw * rubber : raw < low ? low + (raw - low) * rubber : raw
-      apply()
-    }
-    const release = () => {
-      if (!dragging) return
-      dragging = false
-      viewport.classList.remove('is-dragging')
-      if (performance.now() - lastTime > 90) velocity = 0
-      velocity = Math.max(-maxVelocity, Math.min(maxVelocity, velocity))
-      if (x > 0) springTo(0)
-      else if (x < low) springTo(low)
-      else if (Math.abs(velocity) > 0.6) frame = requestAnimationFrame(glide)
-    }
-    const wheel = (event: WheelEvent) => {
-      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return
-      event.preventDefault(); stop(); x = clamp(x - event.deltaX); apply()
-    }
-    const key = (event: KeyboardEvent) => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-      event.preventDefault(); springTo(clamp(x + (event.key === 'ArrowLeft' ? 360 : -360)))
-    }
-    const observer = new ResizeObserver(layout)
-    observer.observe(viewport); observer.observe(rail)
-    viewport.addEventListener('pointerdown', down)
-    viewport.addEventListener('pointermove', move)
-    viewport.addEventListener('pointerup', release)
-    viewport.addEventListener('pointercancel', release)
-    viewport.addEventListener('wheel', wheel, { passive: false })
-    viewport.addEventListener('keydown', key)
-    layout()
-    return () => {
-      stop(); observer.disconnect()
-      viewport.removeEventListener('pointerdown', down)
-      viewport.removeEventListener('pointermove', move)
-      viewport.removeEventListener('pointerup', release)
-      viewport.removeEventListener('pointercancel', release)
-      viewport.removeEventListener('wheel', wheel)
-      viewport.removeEventListener('keydown', key)
-    }
-  }, [])
-  return { view, track }
+/** Measure the stationary slot so the cover's own movement never feeds back into scroll progress. */
+function Reel({ drift, children }: { drift: number; children: ReactNode }) {
+  const slot = useRef<HTMLDivElement>(null)
+  const { reduced, adaptive } = useMotionSystem()
+  const { scrollYProgress } = useScroll({ target: slot, offset: ['start end', 'end start'] })
+  const travel = adaptive ? drift * .45 : drift
+  const y = useTransform(scrollYProgress, [0, 1], [travel + '%', -travel + '%'])
+  return <div ref={slot} className="work-slot">
+    <motion.div style={reduced ? undefined : { y }}>{children}</motion.div>
+  </div>
 }
 
-function ConceptSlider() {
+function ConceptGallery() {
   const { play } = useUISound()
-  const { t } = useLocale()
-  const { view, track } = useDragTrack()
   const [open, setOpen] = useState<number | null>(null)
   const [direction, setDirection] = useState<1 | -1>(1)
   const count = conceptOrder.length
-  return <section className="sc-slider" aria-label={t('UI-концепты')}>
-    <div className="sc-slider-view" ref={view} tabIndex={0} aria-label={t('UI-концепты. Листайте стрелками')}>
-      <div className="sc-slider-track" ref={track}>
-        {conceptOrder.map((id, index) => <ConceptSlide key={id} id={id} onOpen={() => {
+  return <>
+    <div className="work-gallery">
+      {conceptOrder.map(({ id, drift }, index) => <Reel key={id} drift={drift}>
+        <ConceptCover id={id} onOpen={() => {
           setDirection(1); setOpen(index); play('open'); trackEvent('project_open', { project: 'concepts', location: 'home-slider' })
-        }} />)}
-      </div>
+        }} />
+      </Reel>)}
     </div>
     {open !== null && <ConceptPreview index={open} direction={direction} onClose={() => setOpen(null)}
       onStep={step => { setDirection(step); setOpen(value => value === null ? value : (value + step + count) % count) }} />}
-  </section>
+  </>
 }
 
 /** Let the work pass in front of its title. Anchor both effects to layout, not the transformed cards. */
@@ -264,19 +182,6 @@ function WorkSection({ id, title, children }: { id: string; title: string; child
   </section>
 }
 
-function CaseGrid({ children }: { children: ReactNode }) {
-  const grid = useRef<HTMLDivElement>(null)
-  const { reduced, adaptive } = useMotionSystem()
-  const { scrollYProgress } = useScroll({ target: grid, offset: ['start end', 'end start'] })
-  const left = useTransform(scrollYProgress, [0, .45, .55, 1], ['-4%', '0%', '0%', '4%'])
-  const right = useTransform(scrollYProgress, [0, .45, .55, 1], ['10%', '0%', '0%', '-10%'])
-  return <div ref={grid} className="sc-tiles">
-    {Children.map(children, (tile, i) => <motion.div style={reduced || adaptive ? undefined : { y: i % 2 ? right : left }}>
-      {tile}
-    </motion.div>)}
-  </div>
-}
-
 export function ShowcaseHome() {
   const { t } = useLocale()
   useLayoutEffect(() => { document.title = `${t(profile.name)} — ${profile.role}` }, [t])
@@ -286,15 +191,15 @@ export function ShowcaseHome() {
         <SignatureHero />
         <div className="studio-paper">
           <WorkSection id="cases" title={t('Это я по работе')}>
-            <CaseGrid>
-              <CaseTile item={showcaseCases['partner-portal']} />
-              <CaseTile item={showcaseCases.skywallet} />
-              <SoonTile brand="TMA" platform="Telegram" accent={showcaseCases.skywallet.accent} company={showcaseCases.skywallet.company} />
-              <SoonTile brand="White Label" platform="Web" accent={showcaseCases['partner-portal'].accent} company={showcaseCases['partner-portal'].company} />
-            </CaseGrid>
+            <div className="work-gallery">
+              <Reel drift={-5}><CaseTile item={showcaseCases['partner-portal']} /></Reel>
+              <Reel drift={6}><CaseTile item={showcaseCases.skywallet} /></Reel>
+              <Reel drift={-12}><SoonTile brand="TMA" platform="Telegram" /></Reel>
+              <Reel drift={9}><SoonTile brand="White Label" platform="Web" /></Reel>
+            </div>
           </WorkSection>
           <WorkSection id="concepts" title={t('А это я по фану')}>
-            <ConceptSlider />
+            <ConceptGallery />
           </WorkSection>
         </div>
       </div>
