@@ -1,0 +1,15 @@
+.focus-heading { display:block; }
+.focus-word { display:inline-block; }
+@media (prefers-reduced-motion:no-preference) {
+  .focus-heading[data-state="waiting"] .focus-word { opacity:0; }
+  .focus-heading[data-state="visible"] .focus-word {
+    animation-name:word-focus;
+    animation-duration:1s;
+    animation-timing-function:cubic-bezier(.25,1,.5,1);
+    animation-fill-mode:backwards;
+  }
+  @keyframes word-focus {
+    from { opacity:0; transform:translateY(10px); filter:blur(12px); }
+    to { opacity:1; transform:none; filter:blur(0); }
+  }
+}

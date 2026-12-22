@@ -1,127 +1,24 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
-import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion'
-import { education, experience, profile, projects, toolLogos } from '../data/portfolio'
+import { FocusHeading } from '../components/FocusHeading'
+import { useMotionSystem } from '../lib/motion'
+import { SignatureHero } from '../components/SignatureHero'
+import '../styles/studio.css'
+import '../styles/studioMotion.css'
+import { Children, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion'
+import { profile, projects } from '../data/portfolio'
 import { useLocale } from '../i18n/locale'
 import { trackEvent } from '../lib/analytics'
 import { publicAsset } from '../lib/publicAsset'
 import { Icon } from '../components/Icon'
-import { ContactCta, ShowcaseFooter, ShowcaseSettings } from '../components/ShowcaseChrome'
+import { StudioContact } from '../components/StudioContact'
 import { CaseTile, SoonTile } from '../components/ShowcaseCase'
 import { showcaseCases } from '../data/showcaseCases'
 import { useUISound } from '../lib/soundContext'
-import { RiseText } from '../components/Motion'
-import { popIn } from '../lib/pointerMotion'
+import { StudioExperience } from '../components/StudioExperience'
+import { StudioFooter } from '../components/StudioFooter'
 import { useViewportVideo } from '../hooks/useViewportVideo'
 
-const ease = [0.22, 1, 0.36, 1] as const
 const asset = (path: string) => publicAsset(path)
-
-/** Scroll reveal shared by every block below the hero (opacity + 26px rise, like the reference). */
-function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
-  return <motion.div className={className} initial={{ opacity: 0, transform: 'translateY(26px)' }}
-    whileInView={{ opacity: 1, transform: 'translateY(0px)' }} viewport={{ once: true, amount: 0.06, margin: '0px 0px -8% 0px' }}
-    transition={{ duration: 0.75, ease, delay }}>{children}</motion.div>
-}
-
-/* ---------- Hero ---------- */
-
-/** Square studio portrait. */
-const portrait = { width: 900, height: 900, srcSet: [480, 900].map(w => `${asset(`/optimized/home/avatar-square-${w}.webp`)} ${w}w`).join(', ') }
-
-/** Logos of the companies I worked at, floating around the portrait (current job first); the blurred blob adds depth. */
-const heroLogos = [...experience].reverse().map(item => ({ src: item.logo, label: item.company }))
-
-/** Portrait that leans toward the cursor. */
-function usePortraitTilt() {
-  const box = useRef<HTMLDivElement>(null)
-  const tilt = useRef<HTMLSpanElement>(null)
-  useEffect(() => {
-    const element = box.current, leaning = tilt.current
-    if (!element || !leaning) return
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const MAX_TILT = 14, EASE = .12
-    let rx = 0, ry = 0, goalX = 0, goalY = 0, raf = 0
-    const tick = () => {
-      rx += (goalX - rx) * EASE; ry += (goalY - ry) * EASE
-      leaning.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
-      raf = Math.abs(goalX - rx) + Math.abs(goalY - ry) > .02 ? requestAnimationFrame(tick) : 0
-    }
-    const kick = () => { if (!raf) raf = requestAnimationFrame(tick) }
-    const move = (event: PointerEvent) => {
-      const rect = element.getBoundingClientRect()
-      goalX = -((event.clientY - rect.top) / rect.height - .5) * 2 * MAX_TILT
-      goalY = ((event.clientX - rect.left) / rect.width - .5) * 2 * MAX_TILT
-      kick()
-    }
-    const leave = () => { goalX = 0; goalY = 0; kick() }
-    element.addEventListener('pointermove', move)
-    element.addEventListener('pointerleave', leave)
-    return () => { cancelAnimationFrame(raf); element.removeEventListener('pointermove', move); element.removeEventListener('pointerleave', leave) }
-  }, [])
-  return { box, tilt }
-}
-
-/** Logos drift away from the cursor (within 280px, up to 46px) and ease back when it leaves. */
-function useFleeingLogos(root: RefObject<HTMLDivElement | null>) {
-  useEffect(() => {
-    const element = root.current
-    if (!element) return
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const R = 280, MAX = 46, EASE = .11
-    const items = [...element.querySelectorAll<HTMLElement>('[data-flee]')].map(el => ({ el, inner: el.firstElementChild as HTMLElement, x: 0, y: 0 }))
-    let mx = -9999, my = -9999, raf = 0
-    const tick = () => {
-      let moving = false
-      for (const item of items) {
-        const rect = item.el.getBoundingClientRect()
-        const dx = rect.left + rect.width / 2 - mx, dy = rect.top + rect.height / 2 - my
-        const d = Math.hypot(dx, dy)
-        const f = d < R && d > .01 ? (1 - d / R) ** 2 : 0
-        const tx = f ? dx / d * MAX * f : 0, ty = f ? dy / d * MAX * f : 0
-        item.x += (tx - item.x) * EASE; item.y += (ty - item.y) * EASE
-        if (Math.abs(tx - item.x) + Math.abs(ty - item.y) > .05) moving = true
-        item.inner.style.transform = `translate(${item.x.toFixed(1)}px, ${item.y.toFixed(1)}px)`
-      }
-      raf = moving ? requestAnimationFrame(tick) : 0
-    }
-    const move = (event: PointerEvent) => { mx = event.clientX; my = event.clientY; if (!raf) raf = requestAnimationFrame(tick) }
-    const out = () => { mx = my = -9999; if (!raf) raf = requestAnimationFrame(tick) }
-    window.addEventListener('pointermove', move, { passive: true })
-    document.documentElement.addEventListener('pointerleave', out)
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); document.documentElement.removeEventListener('pointerleave', out) }
-  }, [root])
-}
-
-function Hero() {
-  const { t } = useLocale()
-  const { box, tilt } = usePortraitTilt()
-  useFleeingLogos(box)
-  const tags = ['Moscow based', 'FinTech & B2B', '4px enjoyer']
-  return <section className="sc-hero" aria-labelledby="sc-title">
-    <div className="sc-stage">
-      <div className="sc-portrait-box" ref={box}>
-        <span className="sc-portrait-tilt" ref={tilt}>
-          <img className="sc-portrait" src={asset('/optimized/home/avatar-square-900.webp')} srcSet={portrait.srcSet}
-            sizes="(max-width: 899px) 50vw, 300px" width={portrait.width} height={portrait.height} alt={t('Фото Софьи Стрельченко')} draggable={false} fetchPriority="high" decoding="async" />
-        </span>
-        {heroLogos.map((logo, index) => logo.src && <span className={`sc-hero-logo sc-hero-logo--${index + 1}`} data-flee key={logo.label} title={t(logo.label)} aria-hidden="true">
-          <span><img src={logo.src} alt="" width="96" height="96" draggable={false} decoding="async" /></span>
-        </span>)}
-      </div>
-      {/* Full name rises, gets struck through, then the short name and the role follow. */}
-      <h1 className="sc-title" id="sc-title">
-        <span className="sr-only">{t(profile.name)} — UX/UI & Product Designer</span>
-        <span className="sc-line" aria-hidden="true" style={{ '--d': '0.15s' } as CSSProperties}><span className="sc-strike">{t(profile.name)}</span></span>
-        <span className="sc-line" aria-hidden="true" style={{ '--d': '1.55s' } as CSSProperties}><span>{t('Софа')}</span></span>
-        <span className="sc-line" aria-hidden="true" style={{ '--d': '1.65s' } as CSSProperties}><span>UX/UI & Product Designer</span></span>
-      </h1>
-      <ul className="sc-tags">
-        {tags.map((tag, index) => <li className="sc-tag" key={tag} style={{ '--d': `${1.85 + index * 0.06}s` } as CSSProperties}>{tag}</li>)}
-        <li className="sc-tag sc-tag--accent" style={{ '--d': '2.03s' } as CSSProperties}>{t('Готова к классным офферам')}</li>
-      </ul>
-    </div>
-  </section>
-}
 
 /* ---------- UI concepts: shared data and playback ---------- */
 
@@ -133,28 +30,23 @@ const conceptPosters: Record<string, string> = { 'sales-analytics': '/optimized/
 function useConceptVideo(id: string) {
   const { t } = useLocale()
   const item = conceptVideos.find(entry => entry.id === id)
-  const { video, playing, toggle } = useViewportVideo(0.6)
+  const { video } = useViewportVideo(0.6)
   const index = conceptVideos.findIndex(entry => entry.id === id) + 1
   const title = item ? t(item.title) : ''
   const media = item && <video ref={video} src={asset(`/optimized/concepts/videos/${index}-960.mp4?v=20261207`)}
     poster={conceptPosters[id] ? asset(conceptPosters[id]) : item.poster} muted loop playsInline
     preload="none" width="960" height="720" aria-hidden="true" tabIndex={-1} />
-  const control = <button type="button" className="sc-play" aria-pressed={playing} aria-label={t(playing ? 'Пауза' : 'Воспроизвести') + ': ' + title}
-    onClick={toggle}><Icon name={playing ? 'pause' : 'play'} /></button>
-  return { item, title, media, control }
+  return { item, title, media }
 }
 
 function ConceptSlide({ id, onOpen }: { id: string; onOpen: () => void }) {
   const { t } = useLocale()
-  const { item, title, media, control } = useConceptVideo(id)
+  const { item, title, media } = useConceptVideo(id)
   if (!item) return null
   return <figure className="sc-slide sc-slide--video">
     {media}
     <button type="button" className="sc-slide-open" data-sound-skip aria-label={t('Открыть превью') + ': ' + title} aria-haspopup="dialog"
       onClick={event => { if (event.currentTarget.closest<HTMLElement>('.sc-slider-view')?.dataset.dragged !== 'true') onOpen() }} />
-    {/* The pill on the card is short so it never covers the screen; the full name stays in labels and the preview */}
-    <figcaption>{t(item.shortTitle ?? item.title)}</figcaption>
-    {control}
   </figure>
 }
 
@@ -352,72 +244,65 @@ function ConceptSlider() {
   </section>
 }
 
-/* ---------- Experience: big mark and title, jobs as tiles in one card, courses as cards beside it ---------- */
-
-function ExperienceGrid() {
-  const { t } = useLocale()
-  // Newest job first, as in a CV
-  const jobs = [...experience].reverse()
-  return <section className="sc-lore" aria-labelledby="sc-experience">
-    {/* The title on top, then jobs on the left and courses on the right */}
-    <article className="sc-lore-card">
-      <h3 className="sc-lore-label"><span className="sc-lore-icon"><Icon name="heart" /></span>{t('Опыт работы')}</h3>
-      <ul className="sc-lore-jobs">
-        {jobs.map((item, index) => <motion.li key={item.company} {...popIn(index)}>
-          <p className="sc-lore-company">{t(item.company)}</p>
-          <p>{t(item.role)}</p>
-          <p className="sc-lore-dates">{t(item.period)}</p>
-        </motion.li>)}
-      </ul>
-    </article>
-    <div className="sc-lore-center">
-      <header className="sc-lore-head">
-        <h2 id="sc-experience"><RiseText text={t('3+ года в дизайне')} /></h2>
-      </header>
-    </div>
-    <div className="sc-lore-column">
-      <article className="sc-lore-card">
-        <h3 className="sc-lore-label"><span className="sc-lore-icon"><Icon name="document" /></span>{t('Обучение')}</h3>
-        <ul className="sc-lore-jobs">
-          {education.map((item, index) => <motion.li key={item.company} {...popIn(index)}>
-            <p className="sc-lore-company">{t(item.company)}</p>
-            <p>{t(item.role)}</p>
-            <p className="sc-lore-dates">{t(item.period)}</p>
-          </motion.li>)}
-        </ul>
-      </article>
-      <article className="sc-lore-card">
-        <h3 className="sc-lore-label"><span className="sc-lore-icon"><Icon name="sparkle" /></span>{t('Навыки')}</h3>
-        <ul className="sc-lore-skills">
-          {toolLogos.map((tool, index) => <motion.li key={tool.id} data-ai={tool.ai || undefined} {...popIn(index * .5)}
-            whileHover={{ y: -3, scale: 1.04, transition: { type: 'spring', stiffness: 420, damping: 18 } }}>
-            <img src={tool.src} alt="" width="18" height="18" loading="lazy" decoding="async" />{t(tool.label)}
-          </motion.li>)}
-        </ul>
-      </article>
-    </div>
+/** Let the work pass in front of its title. Anchor both effects to layout, not the transformed cards. */
+function WorkSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  const section = useRef<HTMLElement>(null)
+  const { reduced } = useMotionSystem()
+  const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'start -0.3'] })
+  // Crossfade two focal planes without recomputing a blur at every scroll position.
+  const sharp = useTransform(scrollYProgress, [.06, .48], [1, 0])
+  const soft = useTransform(scrollYProgress, [.06, .42, .88], [0, .68, 0])
+  const scale = useTransform(scrollYProgress, [0, 1], [1, .9])
+  return <section ref={section} id={id} aria-labelledby={id + '-title'}>
+    <motion.h2 className="studio-title" id={id + '-title'} style={reduced ? undefined : { scale }}>
+      <motion.span style={reduced ? undefined : { opacity: sharp }}>
+        <FocusHeading text={title} once />
+      </motion.span>
+      {!reduced && <motion.span className="studio-title-blur" aria-hidden="true" style={{ opacity: soft }}>{title}</motion.span>}
+    </motion.h2>
+    {children}
   </section>
+}
+
+function CaseGrid({ children }: { children: ReactNode }) {
+  const grid = useRef<HTMLDivElement>(null)
+  const { reduced, adaptive } = useMotionSystem()
+  const { scrollYProgress } = useScroll({ target: grid, offset: ['start end', 'end start'] })
+  const left = useTransform(scrollYProgress, [0, .45, .55, 1], ['-4%', '0%', '0%', '4%'])
+  const right = useTransform(scrollYProgress, [0, .45, .55, 1], ['10%', '0%', '0%', '-10%'])
+  return <div ref={grid} className="sc-tiles">
+    {Children.map(children, (tile, i) => <motion.div style={reduced || adaptive ? undefined : { y: i % 2 ? right : left }}>
+      {tile}
+    </motion.div>)}
+  </div>
 }
 
 export function ShowcaseHome() {
   const { t } = useLocale()
   useLayoutEffect(() => { document.title = `${t(profile.name)} — ${profile.role}` }, [t])
   return <>
-    <main className="sc" id="main-content" tabIndex={-1}>
-      <ShowcaseSettings />
-      <Hero />
-      <div className="sc-canvas">
-        <div className="sc-tiles">
-          <Reveal><CaseTile item={showcaseCases['partner-portal']} /></Reveal>
-          <Reveal delay={0.08}><CaseTile item={showcaseCases.skywallet} /></Reveal>
-          <Reveal delay={0.16}><SoonTile brand="TMA" platform="Telegram" accent={showcaseCases.skywallet.accent} company={showcaseCases.skywallet.company} /></Reveal>
-          <Reveal delay={0.24}><SoonTile brand="White Label" platform="Web" accent={showcaseCases['partner-portal'].accent} company={showcaseCases['partner-portal'].company} /></Reveal>
+    <main className="sc studio" id="main-content" tabIndex={-1}>
+      <div id="intro">
+        <SignatureHero />
+        <div className="studio-paper">
+          <WorkSection id="cases" title={t('Это я по работе')}>
+            <CaseGrid>
+              <CaseTile item={showcaseCases['partner-portal']} />
+              <CaseTile item={showcaseCases.skywallet} />
+              <SoonTile brand="TMA" platform="Telegram" accent={showcaseCases.skywallet.accent} company={showcaseCases.skywallet.company} />
+              <SoonTile brand="White Label" platform="Web" accent={showcaseCases['partner-portal'].accent} company={showcaseCases['partner-portal'].company} />
+            </CaseGrid>
+          </WorkSection>
+          <WorkSection id="concepts" title={t('А это я по фану')}>
+            <ConceptSlider />
+          </WorkSection>
         </div>
-        <Reveal className="sc-gap"><ConceptSlider /></Reveal>
-        <Reveal className="sc-gap sc-gap--wide"><ExperienceGrid /></Reveal>
-        <Reveal className="sc-gap sc-gap--wide"><ContactCta /></Reveal>
       </div>
-      <ShowcaseFooter id="contacts" />
+      <StudioExperience />
+      <div id="contacts">
+        <StudioContact />
+        <StudioFooter />
+      </div>
     </main>
   </>
 }

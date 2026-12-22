@@ -1,12 +1,3 @@
-/* Vite rewrites these public URLs against base for production. */
-/* Soyuz Grotesk (The Temporary State, free for personal and commercial use, fonts.uprock.ru): one Bold face, headings only. */
-@font-face {
-  font-family: 'Soyuz Grotesk';
-  src: url('/fonts/soyuz-grotesk-bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
 html {
   min-width: 0;
   background: var(--color-page);
@@ -41,6 +32,15 @@ a,
 }
 :where(a, button, input, select, textarea, summary, label, [role='button'], [role='tab'], [role='menuitem'], [role='switch'], [role='checkbox'], [role='radio'], [tabindex]) {
   -webkit-tap-highlight-color: transparent;
+}
+/* Native hotspots stay on the pointer, including inside dialogs and popovers. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  html { cursor: url('./cursors/arrow.svg') 3 1, default; }
+  html :is(a[href], button:enabled, [role='button'], summary, label[for]):not([aria-disabled='true']):not(:where(
+    .stamp-layer, .toss, .sc-slide-open, .case-inline-media-open
+  )) {
+    cursor: url('./cursors/hand.svg') 10 1, pointer;
+  }
 }
 a[aria-disabled='true'] { cursor: default; }
 :focus-visible {

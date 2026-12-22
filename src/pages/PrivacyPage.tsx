@@ -6,7 +6,6 @@ import { motion } from 'framer-motion'
 import { Typography } from '../components/Typography'
 import { RiseText } from '../components/Motion'
 import { fadeUp } from '../lib/pointerMotion'
-import { Footer } from '../components/Footer'
 import { PrivacySettings } from '../components/PrivacySettings'
 
 /* Personal data and cookie policy. The text is the author's; it is laid out with the copyright notice's styles. */
@@ -92,7 +91,6 @@ export function PrivacyPage() {
           <PrivacySettings />
         </article>
       </main>
-      <Footer />
     </div></Typography>
   )
 }

@@ -8,7 +8,6 @@ import type { ShowcaseCase } from '../data/showcaseCases'
 import { accentMetrics } from '../lib/textAccent'
 import { popIn, usePointerLean, usePointerMotion } from '../lib/pointerMotion'
 import { RiseText } from './Motion'
-import { Icon } from './Icon'
 import { useViewportVideo } from '../hooks/useViewportVideo'
 
 const asset = (path: string) => publicAsset(path)
@@ -32,17 +31,10 @@ function useTileLean() {
     : { style: {}, handlers: {}, art: {} }
 }
 
-function CaseTileVideo({ cover, brand }: { cover: NonNullable<ShowcaseCase['tileVideo']>; brand: string }) {
-  const { t } = useLocale()
-  const { video, playing, toggle } = useViewportVideo(0.5)
-  return <div className="sc-tile-media">
-    <div className="sc-tile-art sc-tile-art--video" aria-hidden="true">
-      <video ref={video} src={asset(cover.src)} poster={asset(cover.poster)} preload="none" muted loop playsInline />
-    </div>
-    <button className="sc-play" type="button" onClick={toggle}
-      aria-label={t(playing ? 'Пауза' : 'Воспроизвести') + ': ' + brand}>
-      <Icon name={playing ? 'pause' : 'play'} />
-    </button>
+function CaseTileVideo({ cover }: { cover: NonNullable<ShowcaseCase['tileVideo']> }) {
+  const { video } = useViewportVideo(0.5)
+  return <div className="sc-tile-art sc-tile-art--video" aria-hidden="true">
+    <video ref={video} src={asset(cover.src)} poster={asset(cover.poster)} preload="none" muted loop playsInline />
   </div>
 }
 
@@ -66,7 +58,7 @@ export function CaseTile({ item }: { item: ShowcaseCase }) {
       <span className="sc-tile-tag">{item.platform}</span>
     </header>
     {item.tileVideo
-      ? <CaseTileVideo cover={item.tileVideo} brand={item.brand} />
+      ? <CaseTileVideo cover={item.tileVideo} />
       : <div className="sc-tile-art" aria-hidden="true">
         <motion.img src={art(1280)} srcSet={`${art(640)} 640w, ${art(1280)} 1280w`} sizes="(max-width: 639px) 90vw, 640px"
           width={picture.width} height={picture.height} alt="" loading="lazy" decoding="async" {...lean.art} />
@@ -87,7 +79,7 @@ export function SoonTile({ brand, platform, accent, company }: { brand: string; 
       <span className="sc-tile-tag">{platform}</span>
     </header>
     <div className="sc-tile-art"><span className="sc-tile-soon">Soon</span></div>
-    <p className="sc-tile-metric">{t('Кейс в работе')}</p>
+    <p className="sc-tile-metric">{t(brand === 'TMA' ? 'Пишу кейс. Стираю. Пишу' : 'Ещё чуть-чуть покручу')}</p>
   </motion.article>
 }
 

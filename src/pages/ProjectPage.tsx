@@ -15,8 +15,6 @@ import { Typography } from '../components/Typography'
 import { visualsAfter } from '../data/caseVisuals'
 import { CaseEditorialText } from '../components/CaseEditorialText'
 import { CaseInlineMedia } from '../components/CaseInlineMedia'
-import { Footer } from '../components/Footer'
-import { ContactCta } from '../components/ShowcaseChrome'
 import { audienceStatementLength, isNarrativeLead } from '../lib/caseEditorial'
 import { skywalletMediaAfter } from '../data/skywalletMedia'
 import { partnerPortalMediaAfter } from '../data/partnerPortalMedia'
@@ -68,7 +66,7 @@ function CaseNodeBody({ node, projectId }: { node: CaseNode; projectId: string }
   }
   if (node.kind === 'list') {
     const List = node.ordered ? 'ol' : 'ul'
-    // Numbered tiles in centred columns; rows stay even: 2 → 2, 4 and 8 → 4, the rest → 3
+    // Numbered tiles in columns; rows stay even: 2 → 2, 4 and 8 → 4, the rest → 3
     const count = node.items.length
     const cols = count === 2 ? 2 : count % 4 === 0 ? 4 : 3
     return (
@@ -209,9 +207,7 @@ export function ProjectPage() {
             </div>
           ))}
         </div>
-        <ContactCta location="case-cta" />
       </main>
-      <Footer variant="case" />
     </div></Typography>
   )
 }

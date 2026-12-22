@@ -1,0 +1,39 @@
+.studio #contacts .sc-cta {
+  min-height:max(480px,90svh);
+  justify-content:center;
+  padding:var(--pause) var(--gutter);
+}
+.studio .sc-cta::before { content:none; }
+.studio .sc-cta h2 {
+  margin:0;
+  font-size:min(var(--headline),9.2vw);
+  letter-spacing:-.05em;
+  font-weight:580;
+  line-height:.97;
+}
+.studio .sc-cta p {
+  margin:clamp(18px,2.1vw,36px) auto 0!important;
+  width:min(100%,26em);
+  max-width:none;
+  color:#bdbdc3;
+  font-size:clamp(16px,1.52vw,24px);
+  letter-spacing:-.025em;
+  line-height:1.35;
+}
+.studio .sc-cta .sc-cta-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-width:0;
+  width:auto;
+  padding-inline:clamp(24px,2.65vw,46px);
+  height:clamp(52px,5vw,76px);
+  margin-top:clamp(22px,2.5vw,40px);
+  background:#1555ef;
+  border-radius:100px;
+  font-size:clamp(16px,1.45vw,22px);
+  font-weight:540;
+  letter-spacing:-.025em;
+}
+.sc-cta .sc-cta-button svg { width:1.2em; height:1.2em; }

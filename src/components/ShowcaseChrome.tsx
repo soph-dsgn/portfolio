@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react'
 import { Link } from 'react-router-dom'
 import { profile } from '../data/portfolio'
 import { Magnetic, MagneticLink, RiseText } from './Motion'
@@ -64,14 +65,20 @@ export function ShowcaseDock() {
   </nav>
 }
 
-export function ContactCta({ location = 'cta' }: { location?: string }) {
+export function ContactCta({ location = 'cta', Heading = RiseText }: {
+  location?: string
+  Heading?: ComponentType<{ text: string }>
+}) {
   const { t } = useLocale()
   const telegram = () => { trackEvent('contact_click', { location }); trackEvent('telegram_click', { location }) }
+  const heading = t('Ищешь дизайнера? Я тут').replace('Я тут', 'Я\u00a0тут')
   return <section className="sc-cta" aria-labelledby="sc-cta-title">
-    <h2 id="sc-cta-title"><RiseText text={t('Ищете дизайнера в команду?')} /></h2>
-    <p>{t('Давайте познакомимся — расскажу про опыт и узнаю про ваши задачи. Быстрее всего отвечаю в Телеграме')}</p>
+    <h2 id="sc-cta-title"><Heading key={heading} text={heading} /></h2>
+    <p>{t('Можно просто «Софа, привет!» и сразу про проект. В Телеге отвечаю быстрее всего')}</p>
     <Magnetic strength={14}>
-      <a className="sc-cta-button" href={profile.telegram} target="_blank" rel="noreferrer" onClick={telegram}>{t('Познакомиться')}</a>
+      <a className="sc-cta-button" href={profile.telegram} target="_blank" rel="noreferrer" onClick={telegram}>
+        <DockIcon name="telegram" />{t('Написать в Телегу')}
+      </a>
     </Magnetic>
   </section>
 }

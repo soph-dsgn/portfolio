@@ -6,7 +6,6 @@ import { motion } from 'framer-motion'
 import { Typography } from '../components/Typography'
 import { RiseText } from '../components/Motion'
 import { fadeUp } from '../lib/pointerMotion'
-import { Footer } from '../components/Footer'
 
 export function CopyrightPage() {
   const { t } = useLocale()
@@ -70,7 +69,6 @@ export function CopyrightPage() {
         </motion.section>
         </article>
       </main>
-      <Footer />
     </div></Typography>
   )
 }

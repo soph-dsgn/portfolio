@@ -32,10 +32,10 @@ export function ImageLightbox({ image, onClose }: { image: CaseImage | null; onC
       <div className="image-lightbox-toolbar">
         <div className="image-lightbox-zoom" aria-label="Масштаб изображения">
           <button type="button" onClick={() => setZoom(value => Math.max(1, value - .25))}
-            disabled={zoom <= 1} aria-label="Уменьшить изображение">−</button>
+            disabled={zoom <= 1} aria-label="Уменьшить изображение"><Icon name="minus" /></button>
           <output aria-live="polite">{Math.round(zoom * 100)}%</output>
           <button type="button" onClick={() => setZoom(value => Math.min(2, value + .25))}
-            disabled={zoom >= 2} aria-label="Увеличить изображение">+</button>
+            disabled={zoom >= 2} aria-label="Увеличить изображение"><Icon name="plus" /></button>
         </div>
         <button className="image-lightbox-close" ref={closeRef} type="button" onClick={onClose}
           aria-label="Закрыть изображение"><Icon name="close" /></button>

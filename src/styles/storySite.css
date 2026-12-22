@@ -1,4 +1,4 @@
-/* Site-wide reference system: one 598px reading column, white paper, Golos Text 14/22.
+/* Site-wide reference system: one 598px reading column, white paper, body text 14/22.
    Loaded last so these tokens replace the earlier dark/large-type defaults on every
    route; the editorial and case components keep their structure and read the tokens. */
 :root {
@@ -25,7 +25,6 @@
   --story-underline: rgb(var(--sc-ink-rgb) / .3);
   --story-width: 598px;
 
-  --font-sans: 'Golos Text Variable', sans-serif;
   --type-display-size: 24px;
   --type-display-weight: 480;
   --type-display-leading: 32px;

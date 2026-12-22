@@ -118,7 +118,7 @@ html .image-lightbox-zoom :is(button, output) {
   font-weight: 500;
 }
 html .image-lightbox-zoom output { min-width: 64px; color: var(--sc-ink); }
-html .image-lightbox-zoom button { font-size: 20px; transition: background-color .2s ease, color .2s ease; }
+html .image-lightbox-zoom button { transition: background-color .2s ease, color .2s ease; }
 html .image-lightbox-zoom button:not(:disabled):hover { background: rgb(var(--sc-ink-rgb) / .06); color: var(--sc-ink); }
 html .image-lightbox-zoom button:disabled { color: rgb(var(--sc-ink-rgb) / .3); }
 html .image-lightbox-toolbar .image-lightbox-close {
@@ -167,41 +167,67 @@ html .case-shell--editorial .case-results { gap: calc(16 * var(--u)); }
 html .case-shell--editorial .case-results > div { min-height: 0; padding: calc(36 * var(--u)) calc(32 * var(--u)); border-radius: var(--r-l); background: var(--sc-raised); }
 html .case-shell--editorial .case-results dt { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 500; letter-spacing: 0; }
 html .case-shell--editorial .case-results dd { margin-top: calc(10 * var(--u)); color: var(--sc-muted); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: 500; }
-.case-main > .sc-cta { width: min(100%, var(--W)); margin: calc(60 * var(--u)) auto 0; }
-html .case-shell > .sc-site-footer { margin-top: calc(48 * var(--u)); }
-/* The closing dot field in cases already extends from Results through the footer. */
-.case-main > .sc-cta::before,
-html .case-shell > .sc-site-footer::before { content: none; }
-html .case-shell--editorial #final { position: relative; }
-html .case-shell--editorial #final::before {
-  content: '';
-  position: absolute;
-  top: -40px;
-  bottom: -2000px;
-  left: calc(50% - 50vw + 20px);
-  right: calc(50% - 50vw + 20px);
-  z-index: -1;
-  pointer-events: none;
-  background-image: radial-gradient(rgb(var(--sc-ink-rgb) / .16) 1px, transparent 1.5px);
-  background-size: 22px 22px;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(transparent, #000 140px);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(transparent, #000 140px);
-  mask-composite: intersect;
+/* The home navigation and footer frame a common reading area on inner pages. */
+.studio.studio-inner {
+  --W: min(1120px, 100vw - 2 * var(--gutter));
+  --reading: 100%;
+  --intro-space: clamp(110px, 12vw, 200px);
+  --sc-accent: #1555ef;
+  --sc-fade-rgb: 0 0 0;
+  overflow-x: clip;
+  color: white;
 }
+.studio-inner .studio-header {
+  background: linear-gradient(black, rgb(0 0 0 / .9) 54%, transparent);
+  padding-bottom: 30px;
+}
+.studio-inner :is(.case-shell, .copyright-page) {
+  width: var(--W);
+  margin: 0 auto;
+  color: white;
+  text-align: left;
+}
+@media (min-width: 900px) {
+  .studio-inner :is(.case-shell, .copyright-page) {
+    --fs-body: clamp(17px, 1.4vw, 21px);
+  }
+  .studio-inner .case-shell {
+    --rail-label: clamp(132px, 13vw, 184px);
+    --rail-space: calc(53px + var(--rail-label));
+    width: min(1120px, 100% - var(--rail-space) - var(--gutter));
+    margin-left: max(var(--rail-space), (100% - 1120px) / 2);
+  }
+}
+.studio-inner :is(h1,h2,h3,h4) {
+  font-family: inherit;
+  letter-spacing: -.045em;
+  font-weight: 580;
+}
+.studio-inner .rise-word { max-width: 100%; overflow-wrap: anywhere; }
+.studio-inner .copyright-page { margin-bottom: var(--pause); }
+.studio-inner #contacts .sc-cta {
+  align-items: flex-start;
+  text-align: left;
+  width: var(--W);
+  margin-inline: auto;
+  padding-inline: 0;
+}
+.studio-inner .sc-cta p { margin-left: 0 !important; }
+.studio-inner #contacts { padding-top: 0; }
 
 /* ---------- Copyright, privacy, 404 ---------- */
 .copyright-page { width: var(--W); padding-top: 0; }
 /* Documents read like case pages: no card under the text, the case title and section sizes, the same body copy */
 .copyright-document {
   gap: calc(72 * var(--u));
-  padding: calc(40 * var(--u)) 0 0;
-  border-radius: 0;
-  background: transparent;
-  text-align: center;
+  padding: var(--intro-space) 0 0;
+  justify-items: start;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
-.copyright-intro { display: grid; gap: calc(16 * var(--u)); }
-.copyright-document h1 { max-width: none; margin: 0; font-size: var(--fs-display); line-height: var(--lh-display); font-weight: 500; letter-spacing: -.01em; text-wrap: balance; }
+.copyright-document section { width: var(--reading); }
+.copyright-intro { display: grid; width: 100%; gap: clamp(14px, 1.65vw, 28px); }
+.copyright-document h1 { max-width: none; margin: 0; font-size: clamp(46px, 4.65vw, 76px); line-height: 1.02; text-wrap: balance; }
 .copyright-document h2 { margin: 0 0 calc(22 * var(--u)); font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 500; }
 .copyright-document :is(p, li) { max-width: none; margin: 0; color: rgb(var(--sc-ink-rgb) / .64); font-size: var(--fs-body); line-height: var(--lh-body); }
 html .copyright-document section > * + * { margin-top: calc(20 * var(--u)); }
@@ -296,15 +322,13 @@ html .copyright-document section > h2 + * { margin-top: 0; }
   html .case-shell--editorial .case-results > div { padding: 18px; border-radius: var(--r-m); }
   html .case-shell--editorial .case-results dt { font-size: var(--fs-h2); line-height: var(--lh-h2); }
   html .case-shell--editorial .case-results dd { font-size: var(--fs-caption); line-height: var(--lh-caption); }
-  .case-main > .sc-cta { margin-top: 36px; }
-  html .case-shell > .sc-site-footer { margin-top: 24px; }
-  .copyright-document { gap: 44px; padding-top: 24px; }
+  .copyright-document { gap: 44px; }
   .copyright-intro { gap: 10px; }
-  .copyright-document h1 { font-size: var(--fs-display); line-height: var(--lh-display); }
-  .copyright-document h2 { margin-bottom: 14px; font-size: var(--fs-h2); line-height: var(--lh-h2); }
+  .copyright-document h1 { font-size: clamp(28px, 7.8vw, 46px); }
+  .copyright-document h2 { margin-bottom: 14px; font-size: clamp(22px, 5.5vw, 32px); line-height: 1.08; }
   html .copyright-document section > * + * { margin-top: 14px; }
   html .copyright-document section > h2 + * { margin-top: 0; }
-  .copyright-document ul { gap: 8px; padding-left: 20px; }
+  .copyright-document ul { gap: 8px; }
   .copyright-meta { gap: 14px; }
   .privacy-settings { margin-top: 44px; }
   .copyright-document :is(p, li),

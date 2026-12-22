@@ -2,6 +2,7 @@ import { lazy, Suspense, useLayoutEffect, useRef } from 'react'
 import {
   BrowserRouter,
   Link,
+  Outlet,
   Route,
   Routes,
   useLocation,
@@ -12,10 +13,11 @@ import { savedPageScroll, savePageScroll } from './lib/pageScroll'
 import { cancelSectionNavigation, navigateToSection } from './lib/canvasNavigation'
 import { ScrollReveals } from './components/ScrollReveals'
 import { ShowcaseDock, ShowcaseTopBar, ShowcaseBottomFade } from './components/ShowcaseChrome'
-import { CaseHeader } from './components/CaseHeader'
+import { StudioNav } from './components/StudioNav'
+import { StudioContact } from './components/StudioContact'
+import { StudioFooter } from './components/StudioFooter'
 import { CopyrightPage } from './pages/CopyrightPage'
 import { PrivacyPage } from './pages/PrivacyPage'
-import { CursorLabel } from './components/CursorLabel'
 import { useCaseScrollTracking, usePageTracking } from './hooks/useAnalyticsTracking'
 import { UISoundProvider } from './lib/uiSound'
 import { PrivacySettings } from './components/PrivacySettings'
@@ -53,11 +55,19 @@ function ScrollToPage() {
   }, [pathname, hash, key, navigationType])
   return null
 }
-function SiteHeader() {
+function InnerLayout() {
   const { pathname } = useLocation()
-  if (pathname === '/') return null
-  return pathname.startsWith('/projects/') ? <CaseHeader key={pathname} /> : <ShowcaseTopBar />
+  const isCase = pathname.startsWith('/projects/')
+  return <div className="studio studio-inner" id="intro">
+    <StudioNav backTo={isCase ? '/#cases' : '/'} />
+    <Outlet />
+    <div id="contacts" className="sc">
+      {isCase && <StudioContact location="case-cta" />}
+      <StudioFooter />
+    </div>
+  </div>
 }
+
 function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
@@ -68,28 +78,29 @@ function App() {
       <ScrollToPage />
       <AnalyticsTracking />
       <ScrollReveals />
-      <ShowcaseBottomFade />
-      <SiteHeader />
       <Suspense fallback={null}><Routes>
         <Route path="/" element={<ShowcaseHome />} />
-        <Route path="/projects/:slug" element={<ProjectPage />} />
-        <Route path="/copyright" element={<CopyrightPage />} />
-        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route element={<InnerLayout />}>
+          <Route path="/projects/:slug" element={<ProjectPage />} />
+          <Route path="/copyright" element={<CopyrightPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+        </Route>
         <Route
           path="*"
-          element={
+          element={<>
+            <ShowcaseTopBar />
             <main className="not-found" id="main-content" tabIndex={-1}>
               <h1>Кажется, такой страницы у меня нет</h1>
               <Link className="button" to="/">
                 На главную
               </Link>
             </main>
-          }
+            <ShowcaseBottomFade />
+            <ShowcaseDock />
+          </>}
         />
       </Routes></Suspense>
-      <ShowcaseDock />
       <PrivacySettings banner />
-      <CursorLabel />
       </UISoundProvider>
     </BrowserRouter>
   )

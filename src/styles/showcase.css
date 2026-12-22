@@ -52,13 +52,12 @@
   --fs-body: 17px; --lh-body: 1.55;
   --fs-small: 15px; --lh-small: 1.5;
   --fs-caption: 14px; --lh-caption: 1.4;
-  font-family: 'Golos Text Variable', sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   letter-spacing: 0;
 }
-/* Headings site-wide in Soyuz Grotesk; glyphs it lacks (e.g. %) fall back to Golos Text. :where keeps specificity at zero. */
-:where(h1, h2, h3, h4) { font-family: 'Soyuz Grotesk', 'Golos Text Variable', sans-serif; letter-spacing: -.02em; }
+:where(h1, h2, h3, h4) { font-family: var(--font-sans); letter-spacing: -.02em; }
 
 /* The page colour sits on html, so the dot layer below can live between it and the content */
 html { background: var(--sc-bg); }
@@ -68,7 +67,7 @@ html body { background: transparent; }
 /* Fine dot texture only behind the hero of every page and behind the closing CTA and footer,
    fading out towards every edge of its area */
 :is(.sc-hero, .scc-hero, .copyright-intro, .sc-cta, .sc-site-footer) { position: relative; }
-:is(.sc-hero, .scc-hero, .copyright-intro, .sc-cta, .sc-site-footer)::before {
+:is(.studio-hero, .sc-hero, .scc-hero, .copyright-intro, .sc-cta, .sc-site-footer)::before {
   content: '';
   position: absolute;
   /* Edge to edge of the window (less a scrollbar), so it never adds a sideways scroll */
@@ -139,7 +138,7 @@ html body { background: transparent; }
   align-items: center;
   gap: 8px;
 }
-.sc-lang {
+.sc-lang, .studio-menu {
   display: grid;
   place-items: center;
   min-width: var(--sc-control-height);
@@ -155,9 +154,9 @@ html body { background: transparent; }
   cursor: pointer;
   transition: background-color .2s ease, transform .2s var(--sc-ease);
 }
-.sc-lang:hover { background: var(--sc-raised-2); }
-.sc-lang:active { transform: scale(.96); }
-.sc-lang:focus-visible { outline: 2px solid var(--sc-blue); outline-offset: 2px; }
+.sc-lang:hover, .studio-menu:hover { background: var(--sc-raised-2); }
+.sc-lang:active, .studio-menu:active { transform: scale(.96); }
+.sc-lang:focus-visible, .studio-menu:focus-visible { outline: 2px solid var(--sc-blue); outline-offset: 2px; }
 
 /* ---------- Hero: 2040 × 879 stage, coordinates from the reference (1 stage cqw = 20.4u) ---------- */
 .sc-hero { display: flex; justify-content: center; }
@@ -410,8 +409,6 @@ html body { background: transparent; }
 .sc-case-brand-group .sc-glow-icon {
   margin-right: .24em;
   font-size: .92em;
-  /* centred on the letters of the title: Soyuz Grotesk sets almost everything at x-height,
-     so `middle` (baseline + half x-height) lands on their centre, checked in the browser; flat: no outer glow, no tilt */
   vertical-align: middle;
   box-shadow: inset 0 .04em .02em rgb(255 255 255 / .55), inset 0 -.1em .2em rgb(0 0 0 / .18);
 }
@@ -625,54 +622,14 @@ html:has(.sc-preview[open]) { overflow: hidden; }
 .sc-preview-toggle:hover { transform: scale(1.06); }
 .sc-preview-toggle svg { width: 16px; height: 16px; }
 :is(.sc-preview-button, .sc-preview-toggle):focus-visible { outline: 2px solid var(--sc-blue); outline-offset: 3px; }
-.sc-slide figcaption {
-  position: absolute;
-  left: calc(20 * var(--u));
-  bottom: calc(20 * var(--u));
-  display: inline-flex;
-  align-items: center;
-  height: calc(56 * var(--u));
-  padding: 0 calc(22 * var(--u));
-  border-radius: 999px;
-  background: var(--sc-glass-strong);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  font-size: var(--fs-caption); line-height: var(--lh-caption);
-  font-weight: 500;
-  pointer-events: none;
-}
 
-/* ---------- Section titles and the shared play control ---------- */
+/* ---------- Section titles ---------- */
 .sc-section-title {
   text-align: center;
   font-size: var(--fs-h2);
   line-height: var(--lh-h2);
   font-weight: 500;
 }
-.sc-play {
-  position: absolute;
-  right: calc(20 * var(--u));
-  bottom: calc(20 * var(--u));
-  z-index: 7;
-  display: grid;
-  place-items: center;
-  width: calc(56 * var(--u));
-  height: calc(56 * var(--u));
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--sc-glass-strong);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  color: var(--sc-ink);
-  box-shadow: 0 calc(6 * var(--u)) calc(18 * var(--u)) rgb(var(--sc-shadow-rgb) / .12);
-  cursor: pointer;
-  transition: transform .25s ease, background-color .25s ease, opacity .25s ease;
-}
-.sc-play svg { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
-.sc-play:hover { transform: scale(1.1); background: var(--sc-raised); }
-.sc-play:focus-visible { outline: 2px solid var(--sc-blue); outline-offset: 3px; }
-
 /* ---------- Experience masonry ---------- */
 .sc-columns {
   display: grid;
@@ -868,7 +825,7 @@ html .privacy-banner :is(a, button):focus-visible { outline: 2px solid var(--sc-
   .sc-site-footer { align-items: flex-end; margin-top: 24px; padding: 24px 0 88px; }
   .sc-footer-note { font-size: 14px; line-height: 21px; }
   .sc-footer-top { height: 48px; padding: 0 20px 0 22px; border-radius: 20px; }
-  .sc-lang { padding: 0 14px; }
+  .sc-lang, .studio-menu { padding: 0 14px; }
   .sc-lore-head h2,
   .sc-cta h2 { font-size: 38px; line-height: 1.02; }
   :root { --sc-control-height: 48px; --sc-control-radius: 20px; --W: calc(100vw - 32px); --r-xl: 32px; --r-l: 32px; --r-m: 24px; --r-s: 18px; --r-xs: 12px; --fs-display: 30px; --fs-h2: 28px; --fs-h3: 19px; --fs-body: 16px; --lh-body: 1.55; }
@@ -933,9 +890,6 @@ html .privacy-banner :is(a, button):focus-visible { outline: 2px solid var(--sc-
   .sc-preview-bar h2 { font-size: 14px; }
   .sc-preview-count { display: none; }
   .sc-preview-toggle { width: 36px; height: 36px; border-radius: 14px; }
-  .sc-slide figcaption { left: 12px; bottom: 12px; height: 36px; padding: 0 14px; font-size: var(--fs-caption); line-height: var(--lh-caption); }
-  .sc-slide .sc-play { right: 12px; bottom: 12px; width: 36px; height: 36px; }
-  .sc-slide .sc-play svg { width: 16px; height: 16px; }
 
   .sc-columns,
   .sc-column { grid-template-columns: 1fr; gap: 12px; }
@@ -966,16 +920,6 @@ html .privacy-banner :is(a, button):focus-visible { outline: 2px solid var(--sc-
 .sc-preview-bar { animation: none; }
   .sc-slide video { transition: none; }
 }
-
-/* ---------- Site cursor (mouse and trackpad only): a prism in the site blue instead of the native pointer ---------- */
-html.prism-cursor-on:not(:has(dialog[open])), html.prism-cursor-on:not(:has(dialog[open])) * { cursor: none !important; }
-html.prism-cursor-on:not(:has(dialog[open])) :is(input, textarea, [contenteditable='true']) { cursor: text !important; }
-.prism-cursor { position: fixed; top: 0; left: 0; z-index: 10000; pointer-events: none; will-change: transform; }
-/* the tip of the prism (20, 2 in the 40 x 44 drawing, outer edge of the rounded apex) sits on the pointer; drawn at 20px */
-.prism-cursor-body { width: 20px; height: 22px; margin: -1px 0 0 -10px; transform-origin: 50% 5%; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .4)); }
-.prism-cursor-body svg { display: block; width: 100%; height: 100%; }
-/* modal dialogs sit in the top layer above the prism, so they keep the native pointer */
-html:has(dialog[open]) .prism-cursor { display: none; }
 
 /* ---------- Home case tiles: two per row; name and year on top, the art on a grainy silk panel in the case colours, one line below ---------- */
 .sc-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -1035,12 +979,9 @@ html:has(dialog[open]) .prism-cursor { display: none; }
 .sc-tile--wide-art .sc-tile-art img { left: 5%; top: 50%; width: 90%; translate: 0 -50%; }
 /* Full-bleed cover: the picture is the whole panel */
 .sc-tile--cover-art .sc-tile-art img { inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.08; }
-.sc-tile-media { position: relative; }
 .sc-tile-art--video { background: var(--sc-media); }
 .sc-tile-art--video::before { content: none; }
 .sc-tile-art--video video { display: block; width: 100%; height: 100%; object-fit: contain; }
-.sc-tile-media .sc-play { right: 12px; bottom: 12px; width: 44px; height: 44px; }
-.sc-tile-media .sc-play svg { width: 16px; height: 16px; }
 /* Coming soon: no link, a frosted label in the middle of the panel */
 .sc-tile--soon .sc-tile-art { display: grid; place-items: center; }
 .sc-tile-soon {

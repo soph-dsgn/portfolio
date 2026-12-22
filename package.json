@@ -12,13 +12,15 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource-variable/golos-text": "^5.3.0",
+    "@fontsource-variable/onest": "^5.3.2",
     "framer-motion": "^13.5.1",
+    "matter-js": "^0.20.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.3"
   },
   "devDependencies": {
+    "@types/matter-js": "^0.19.8",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
