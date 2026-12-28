@@ -30,67 +30,103 @@ type Stamp = { id: number; left: number; top: number; design: Design; angle: num
 
 const tilt = (fraction: number) => (fraction - .5) * 110
 
-// One canvas pixel controls one fixed dot. CSS supplies the round shape at screen resolution.
-const spacing = 14
-function useStampDots() {
+// A single grid bends towards two drifting focal points and the pointer.
+function useStampDots(enabled: boolean) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const point = useRef<{ x: number; y: number } | null>(null)
-  const frame = useRef(0)
-  const light = useRef(new Float32Array(0))
-  const last = useRef(0)
+  const pointer = useRef<{ x: number; y: number } | null>(null)
 
-  useEffect(() => () => cancelAnimationFrame(frame.current), [])
+  useEffect(() => {
+    const node = canvas.current
+    const context = node?.getContext('2d')
+    if (!enabled || !node || !context) return
+    const el = node, ctx = context
 
-  function paint(time: number) {
-    frame.current = 0
-    const el = canvas.current
-    const ctx = el?.getContext('2d')
-    if (!el || !ctx) return
-    const radius = 11
-    const decay = Math.max(0, time - last.current) / 340
-    const levels = light.current
-    const pos = point.current
-    let fading = false
-    ctx.clearRect(0, 0, el.width, el.height)
-    ctx.fillStyle = 'white'
-    for (let y = 0; y < el.height; y++) {
-      for (let x = 0; x < el.width; x++) {
-        const i = y * el.width + x
-        const distanceSq = pos ? ((x + .5 - pos.x) ** 2 + (y + .5 - pos.y) ** 2) / radius ** 2 : 1
-        const target = Math.max(0, 1 - distanceSq)
-        const level = Math.max(target, levels[i] - decay)
-        levels[i] = level
-        if (level <= 0) continue
-        if (level > target) fading = true
-        ctx.globalAlpha = level ** 2
-        ctx.fillRect(x, y, 1, 1)
+    let width = 0, height = 0, frame = 0, last = 0, phase = 0
+    let x = 0, y = 0, intensity = 0
+    const spacing = 20
+
+    function resize() {
+      const ratio = Math.min(window.devicePixelRatio || 1, 2)
+      width = el.clientWidth
+      height = el.clientHeight
+      el.width = Math.round(width * ratio)
+      el.height = Math.round(height * ratio)
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+      sync()
+    }
+
+    function paint(time: number) {
+      frame = requestAnimationFrame(paint)
+      const dt = Math.min(50, time - last)
+      last = time
+      phase += dt * .00042
+      const target = pointer.current
+      if (target) {
+        const ease = intensity < .01 ? 1 : 1 - Math.exp(-dt / 85)
+        x += (target.x - x) * ease
+        y += (target.y - y) * ease
+      }
+      intensity += ((target ? 1 : 0) - intensity) * (1 - Math.exp(-dt / (target ? 115 : 240)))
+
+      const shiftX = (x / width - .5) * intensity
+      const shiftY = (y / height - .5) * intensity
+      const side = width * (.16 + .075 * Math.sin(phase))
+      const rise = height * (.5 + .18 * Math.cos(phase * 1.3))
+      const radius = Math.min(290, width * .27)
+      const fields = [
+        [side - shiftX * 52, rise - shiftY * 44, radius, .54],
+        [width - side - shiftX * 52, height - rise - shiftY * 44, radius, .54],
+        [x, y, 184, intensity],
+      ]
+
+      ctx.clearRect(0, 0, width, height)
+      ctx.fillStyle = '#d5e4ff'
+      for (let j = spacing / 2 - shiftY * 14; j < height + spacing; j += spacing) {
+        for (let i = spacing / 2 - shiftX * 14; i < width + spacing; i += spacing) {
+          let dx = 0, dy = 0, light = 0
+          for (const [cx, cy, r, strength] of fields) {
+            const u = cx - i, v = cy - j
+            const falloff = 1 - (u * u + v * v) / (r * r)
+            if (falloff <= 0) continue
+            const weight = strength * falloff ** 3
+            dx += u * weight
+            dy += v * weight
+            light += weight
+          }
+          if (light < .015) continue
+          ctx.globalAlpha = Math.min(.54, light * .5)
+          ctx.beginPath()
+          ctx.arc(i + dx * .26, j + dy * .26, .65 + .22 * light, 0, 2 * Math.PI)
+          ctx.fill()
+        }
       }
     }
-    last.current = time
-    if (fading) frame.current = requestAnimationFrame(paint)
-  }
 
-  function illuminate(x: number, y: number, box: DOMRect) {
-    const el = canvas.current
-    if (!el) return
-    const cols = Math.ceil(box.width / spacing), rows = Math.ceil(box.height / spacing)
-    if (cols !== el.width || rows !== el.height || !light.current.length) {
-      el.width = cols
-      el.height = rows
-      el.style.width = cols * spacing + 'px'
-      el.style.height = rows * spacing + 'px'
-      light.current = new Float32Array(cols * rows)
+    function sync() {
+      const visible = width && height && !document.hidden && window.scrollY < height
+      if (visible && !frame) frame = requestAnimationFrame(paint)
+      if (!visible && frame) {
+        cancelAnimationFrame(frame)
+        frame = 0
+      }
     }
-    point.current = { x: x / spacing, y: y / spacing }
-    schedule()
-  }
+    const observer = new ResizeObserver(resize)
+    observer.observe(el)
+    window.addEventListener('scroll', sync, { passive: true })
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', sync)
+      document.removeEventListener('visibilitychange', sync)
+      cancelAnimationFrame(frame)
+      pointer.current = null
+    }
+  }, [enabled])
 
-  function schedule() {
-    if (frame.current) return
-    last.current = performance.now()
-    frame.current = requestAnimationFrame(paint)
+  function setPointer(point: { x: number; y: number } | null) {
+    pointer.current = point
   }
-  return { canvas, illuminate, fade: () => { point.current = null; schedule() } }
+  return { canvas, setPointer }
 }
 
 export function StampLayer({ focus }: { focus: MotionValue<number> }) {
@@ -98,7 +134,7 @@ export function StampLayer({ focus }: { focus: MotionValue<number> }) {
   const [stamps, setStamps] = useState<Stamp[]>([])
   const cursor = useRef<HTMLSpanElement>(null)
   const interactive = usePointerMotion()
-  const { canvas, illuminate, fade } = useStampDots()
+  const { canvas, setPointer } = useStampDots(interactive)
   const nextId = (stamps.at(-1)?.id ?? -1) + 1
   const ru = locale === 'ru'
   const move = (event: PointerEvent<HTMLButtonElement>) => {
@@ -106,7 +142,7 @@ export function StampLayer({ focus }: { focus: MotionValue<number> }) {
     const button = event.currentTarget
     const box = button.getBoundingClientRect()
     const x = event.clientX - box.left, y = event.clientY - box.top
-    illuminate(x, y, box)
+    setPointer({ x, y })
     cursor.current.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)'
     cursor.current.style.setProperty('--tilt', tilt(x / box.width) + 'deg')
     const lettering = button.parentElement?.querySelector<SVGSVGElement>('.signature')
@@ -118,7 +154,7 @@ export function StampLayer({ focus }: { focus: MotionValue<number> }) {
     button.dataset.active = 'true'
   }
   const leave = (event: PointerEvent<HTMLButtonElement>) => {
-    fade()
+    setPointer(null)
     delete event.currentTarget.dataset.active
     if (interactive) focus.set(90)
   }
@@ -134,8 +170,7 @@ export function StampLayer({ focus }: { focus: MotionValue<number> }) {
         const angle = interactive && event.detail ? tilt(left) : id * 17 % 36 - 16
         setStamps(old => [...old.slice(-11), { id, left, top, angle, design: designs[id % designs.length] }])
       }}>
-      {interactive && <canvas className="stamp-dots" ref={canvas} aria-hidden="true"
-        style={{ maskSize: spacing + 'px ' + spacing + 'px' }} />}
+      {interactive && <canvas className="stamp-dots" ref={canvas} aria-hidden="true" />}
       {stamps.map(({ id, left, top, design, angle }) =>
         <span key={id} className="stamp" style={{left:left * 100 + '%', top:top * 100 + '%', rotate:angle + 'deg'}}>
           <Sticker design={design}/>

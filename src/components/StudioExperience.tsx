@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion'
-import { experience, education, toolLogos } from '../data/portfolio'
+import { experience, education, skillGroups, toolLogos } from '../data/portfolio'
 import { useLocale } from '../i18n/locale'
 import { FocusHeading } from './FocusHeading'
 import { Icon } from './Icon'
@@ -19,6 +19,7 @@ function Pair() {
 }
 
 const labels = ['Опыт работы', 'Обучение', 'Навыки']
+const subtitles = ['Какие продукты я проектировала', 'Что из учёбы пригодилось в работе', 'Как я выбираю инструменты под задачу']
 const entries = [[...experience].reverse(), education]
 
 function FolderContents() {
@@ -60,18 +61,17 @@ function Folder({ index, progress, open }: { index: number; progress: MotionValu
   const scale = useTransform(progress,leave,[1,index === 2 ? 1 : .91])
   const opacity = useTransform(progress,leave,[1,index === 2 ? 1 : 0])
   const item = labels[index]
-  const subtitle = index === 2 ? 'Figma, ProtoPie, Principle' : entries[index].map(row => t(row.company)).join(' / ')
   return <motion.button type="button" className="file-cover" style={{ x, y, rotate, scale, opacity }}
     onFocus={e => {
       if (!e.currentTarget.matches(':focus-visible') || matchMedia('(prefers-reduced-motion: reduce)').matches) return
       const stage = e.currentTarget.closest('section')!
       window.scrollTo({top: scrollY + stage.getBoundingClientRect().top + (stage.offsetHeight - innerHeight) * (at+.06), behavior:'instant'})
     }}
-    onClick={open} aria-haspopup="dialog" aria-label={t(item)}>
+    onClick={open} aria-haspopup="dialog" aria-label={t(item)} aria-description={t(subtitles[index])}>
     <FolderContents />
     <span className="file-front">
       <strong>{t(item)}</strong>
-      <span>{subtitle}</span>
+      <span>{t(subtitles[index])}</span>
     </span>
   </motion.button>
 }
@@ -88,18 +88,24 @@ function Details({ index, close }: { index: number; close: () => void }) {
     onClose={e => { if (!e.currentTarget.open) close() }}
     onClick={e => { if (e.target === e.currentTarget) ref.current?.close() }}>
     <article>
-      <button type="button" className="file-close" aria-label={t('Закрыть')} onClick={() => ref.current?.close()}><Icon name="close" /></button>
-      <h3 id="file-heading">{t(labels[index])}</h3>
-      {index === 2 ? <ul className="sc-lore-skills">
-        {toolLogos.map(tool => <li key={tool.id}>
-          <img src={tool.src} width="18" height="18" alt="" />{t(tool.label)}
-        </li>)}
-      </ul> : entries[index].map(row => <section key={row.company}>
-        <h4>{row.logo && <img src={row.logo} alt="" width="34" height="34" />}
-          {row.certificateUrl ? <a href={row.certificateUrl} target="_blank" rel="noreferrer">{t(row.company)}</a> : t(row.company)}
-        </h4>
-        <p>{t(row.role)} / {t(row.period)}</p>
+      <header>
+        <h3 id="file-heading">{t(labels[index])}</h3>
+        <button type="button" className="file-close" aria-label={t('Закрыть')} onClick={() => ref.current?.close()}><Icon name="close" /></button>
+      </header>
+      {index === 2 ? skillGroups.map(group => <section key={group.title}>
+        <h4>{t(group.title)}</h4>
+        <p>{t(group.description)}</p>
+        <ul className="sc-lore-skills">
+          {toolLogos.filter(tool => group.tools.includes(tool.id)).map(tool => <li key={tool.id}>
+            <img src={tool.src} width="18" height="18" alt="" />{t(tool.label)}
+          </li>)}
+        </ul>
+      </section>) : entries[index].map(row => <section key={row.company}>
+        <h4>{row.logo && <img src={row.logo} alt="" width="34" height="34" />}{t(row.company)}</h4>
+        <p className="file-meta">{t(row.role)} / {t(row.period)}</p>
         {row.summary && <p>{t(row.summary)}</p>}
+        {row.example && <p>{t(row.example)}</p>}
+        {row.certificateUrl && <a href={row.certificateUrl} target="_blank" rel="noreferrer">{t('Посмотреть сертификат')} ↗</a>}
       </section>)}
     </article>
   </dialog>

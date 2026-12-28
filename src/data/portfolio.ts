@@ -19,6 +19,7 @@ export type Experience = {
   role: string
   period: string
   summary?: string
+  example?: string
   certificateUrl?: string
   logo?: string
   projects?: ExperienceProject[]
@@ -34,6 +35,7 @@ export type ExperienceProject = {
 export const experience: Experience[] = [
   {
     company: 'Юкки',
+    example: 'В кабинете заёмщика я вынесла на главный экран статус займа и ближайший платёж. Отсюда можно за два клика погасить или продлить заём.',
     role: 'UX/UI-дизайнер',
     period: '02.2025 — 10.2025',
     logo: '/icons/job/Юкки.webp',
@@ -45,6 +47,7 @@ export const experience: Experience[] = [
   },
   {
     company: 'Make Difference',
+    example: 'В «Астории» я связала фильтры, выдачу и заявку. На карточке тура нужно было показать достаточно деталей для сравнения, а подробности оставить на странице тура.',
     role: 'UX/UI-дизайнер',
     period: '10.2025 — 07.2026',
     logo: '/icons/job/Make_Difference.webp',
@@ -57,6 +60,7 @@ export const experience: Experience[] = [
   },
   {
     company: 'SkyCapital Group',
+    example: 'Когда партнёр проверяет ордер, ему важно сразу увидеть, что с ним происходит. В Partner Portal я оставила статус, сумму и комиссию прямо в списке. За подробностями можно перейти в карточку ордера.',
     role: 'Product / UX/UI-дизайнер',
     period: '08.2026 — н.в.',
     logo: '/icons/job/SkyCapital_Group.svg',
@@ -70,9 +74,13 @@ export const experience: Experience[] = [
 ].map((item) => ({ ...item, logo: item.logo ? publicAsset(item.logo) : undefined }))
 
 export const education: Experience[] = [
-  { company: 'FormFactor', role: 'Продуктовый дизайн', period: '2026', logo: '/icons/job/FormFactor.webp' },
+  {
+    company: 'FormFactor', role: 'Продуктовый дизайн', period: '2026', logo: '/icons/job/FormFactor.webp',
+    example: 'Начинаю с вопроса, по которому можно проверить решение. Например, в SkyWallet мне было важно понять, на каком шаге человек прерывает первый перевод и что ему нужно проверить перед отправкой.',
+  },
   {
     company: 'Contented',
+    example: 'Сначала разбираю путь человека по шагам, потом собираю экраны и их состояния. В Partner Portal так появились отдельные варианты для загрузки, ошибки и периода без ордеров.',
     role: 'UX/UI-дизайнер с нуля до PRO',
     period: '2024 — 2025',
     logo: '/icons/job/Contented.webp',
@@ -95,6 +103,34 @@ export const toolLogos = [
   { id: 'claude', label: 'Claude', src: '/icons/tools/claude.svg' },
   { id: 'cursor', label: 'Cursor', src: '/icons/tools/cursor.svg' },
 ].map((tool) => ({ ...tool, src: publicAsset(tool.src) }))
+
+export const skillGroups = [
+  {
+    title: 'Сценарии и макеты',
+    tools: ['miro', 'figma'],
+    description: 'В Miro раскладываю сценарий по шагам. В Figma собираю экраны из компонентов и показываю, что увидит человек, если данные ещё грузятся или запрос не прошёл.',
+  },
+  {
+    title: 'Прототипы и движение',
+    tools: ['protopie', 'principle'],
+    description: 'В ProtoPie проверяю, как форма реагирует на ввод и ошибки. В Principle подбираю скорость и характер переходов. Например, как карточка раскрывается по нажатию.',
+  },
+  {
+    title: 'Аналитика',
+    tools: ['yandex-metrica', 'google-analytics'],
+    description: 'В Google Analytics смотрю, на каком шаге люди уходят. В Метрике пересматриваю записи визитов, чтобы понять, что происходило перед уходом. Например, человек несколько раз менял сумму или искал кнопку.',
+  },
+  {
+    title: 'Работа с командой',
+    tools: ['notion', 'jira', 'confluence'],
+    description: 'В Notion собираю вопросы и заметки со встреч. В Jira прикладываю к задаче нужные экраны, а в Confluence описываю логику, которую сложно показать на макете.',
+  },
+  {
+    title: 'Тексты и код',
+    tools: ['chatgpt', 'claude', 'cursor'],
+    description: 'С ChatGPT перебираю варианты коротких подсказок. Claude прошу найти пропущенные сценарии, а в Cursor проверяю в браузере, как идея работает в коде.',
+  },
+]
 
 export type CaseBlock = {
   kind: string

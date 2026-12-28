@@ -13,15 +13,6 @@ export type CaseGroup = {
   nodes: CaseNode[]
 }
 
-export function withoutFinalPeriod(text: string) {
-  const trimmed = text.trimEnd()
-  if (!trimmed.endsWith('.') || /\.\.{1,}$/.test(trimmed) ||
-    /(?:^|\s)\p{Lu}\.$/u.test(trimmed) ||
-    /(?:\p{L}\.\s*\p{L}\.|(?:^|\s)(?:г|гг|п|с|д|т|ч|л|м|млн|млрд|тыс|руб|см|др|пр|стр|рис|табл|пп|коп|чел|мин|сек|напр|etc|vs)\.)$/iu.test(trimmed))
-    return text
-  return trimmed.slice(0, -1) + text.slice(trimmed.length)
-}
-
 const groupTitles: Record<CaseGroupId, string> = {
   context: 'Контекст',
   structure: 'Стратегия и сценарии',

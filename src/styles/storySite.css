@@ -101,7 +101,7 @@ body { color: var(--text-primary); font-family: var(--font-sans); font-size: 14p
 .copyright-document h2 { margin-bottom: 10px; }
 .copyright-document :is(p, li) { color: var(--story-body); }
 .copyright-document ul { padding-left: 21px; }
-.copyright-meta { padding-top: 28px; border-top: 1px solid var(--story-rule); }
+.copyright-meta { padding-top: 28px; }
 .copyright-contact { color: var(--story-body); }
 .copyright-contact strong { color: var(--text-primary); font-weight: 560; }
 .copyright-document a { text-decoration-color: var(--story-underline); text-underline-offset: 2.5px; }
@@ -119,7 +119,7 @@ html .case-facts dt { margin-bottom: 2px; color: var(--story-muted); font-size: 
 html .case-facts dd { color: var(--text-primary); font-size: 14px; font-weight: 400; line-height: 22px; }
 html .case-content, html .case-shell--editorial .case-content { gap: 0; }
 html .case-shell--editorial :is(.case-overview, .case-document-section) { padding: 28px 0; border-radius: 0; background: transparent; }
-html .case-shell--editorial .case-document-section { gap: 16px; border-top: 1px solid var(--story-rule); }
+html .case-shell--editorial .case-document-section { gap: 16px; }
 html .case-shell--editorial .case-document-section > h2 { max-width: none; }
 html .case-shell--editorial .case-editorial-flow { gap: 24px; }
 html .case-shell--editorial .case-editorial-text :is(p, li) { color: var(--story-body); text-wrap: pretty; }
