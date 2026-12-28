@@ -20,7 +20,8 @@ export function StudioNav({ backTo }: { backTo?: string }) {
     const update = () => {
       frame = 0
       const { top, bottom } = paper.getBoundingClientRect()
-      const mid = bar.offsetHeight / 2
+      const barHeight = bar.offsetHeight
+      const mid = barHeight / 2
       const height = hero.offsetHeight
       const clamp = (value: number) => Math.min(1, Math.max(0, value))
       const remaining = clamp(top / height)
@@ -29,7 +30,9 @@ export function StudioNav({ backTo }: { backTo?: string }) {
       const distance = height * .3
       paper.style.setProperty('--curve', String(reduced.matches ? 0 : clamp(top / distance)))
       bar.toggleAttribute('data-paper', top <= mid && bottom > mid)
-      bar.toggleAttribute('data-scrolled', top <= 0)
+      // Switch tint only when the overlay is transparent at the paper edge.
+      const opacity = clamp(Math.min(-top, Math.abs(bottom - mid)) / barHeight)
+      bar.style.setProperty('--bar-opacity', String(opacity))
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
     update()

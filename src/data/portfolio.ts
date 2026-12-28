@@ -3,7 +3,7 @@ import { publicAsset } from '../lib/publicAsset'
 export const profile = {
   name: 'Софья Стрельченко',
   role: 'UX/UI & Product Designer',
-  location: 'Москва • GMT+3',
+  location: 'Москва / GMT+3',
   email: 'mailto:sofia.ux.ui@icloud.com',
   telegram: 'https://t.me/wsslxq',
   // No placeholder destinations: enable these actions when real URLs are available.
@@ -91,9 +91,9 @@ export const toolLogos = [
   { id: 'notion', label: 'Notion', src: '/icons/tools/notion.svg' },
   { id: 'jira', label: 'Jira', src: '/icons/tools/jira-3.svg' },
   { id: 'confluence', label: 'Confluence', src: '/icons/tools/Confluence.svg' },
-  { id: 'chatgpt', label: 'ChatGPT', src: '/icons/tools/chatgpt.svg', ai: true },
-  { id: 'claude', label: 'Claude', src: '/icons/tools/claude.svg', ai: true },
-  { id: 'cursor', label: 'Cursor', src: '/icons/tools/cursor.svg', ai: true },
+  { id: 'chatgpt', label: 'ChatGPT', src: '/icons/tools/chatgpt.svg' },
+  { id: 'claude', label: 'Claude', src: '/icons/tools/claude.svg' },
+  { id: 'cursor', label: 'Cursor', src: '/icons/tools/cursor.svg' },
 ].map((tool) => ({ ...tool, src: publicAsset(tool.src) }))
 
 export type CaseBlock = {

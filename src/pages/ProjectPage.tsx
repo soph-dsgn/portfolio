@@ -193,7 +193,7 @@ export function ProjectPage() {
           <CaseHero item={showcaseCases[project.id]} facts={[
             ['Роль', project.discipline],
             ['Платформа', project.platform],
-            ['Ниша', project.niche ?? project.tags.join(' · ')],
+            ['Ниша', project.niche ?? project.tags.join(' / ')],
           ]} />
         </motion.div>
         <CaseSectionRail sections={railSections} />

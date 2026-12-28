@@ -11,7 +11,7 @@ import { trackEvent } from '../lib/analytics'
 import { publicAsset } from '../lib/publicAsset'
 import { Icon } from '../components/Icon'
 import { StudioContact } from '../components/StudioContact'
-import { CaseTile, SoonTile } from '../components/ShowcaseCase'
+import { CaseTile } from '../components/ShowcaseCase'
 import { showcaseCases } from '../data/showcaseCases'
 import { useUISound } from '../lib/soundContext'
 import { StudioExperience } from '../components/StudioExperience'
@@ -193,9 +193,7 @@ export function ShowcaseHome() {
           <WorkSection id="cases" title={t('Это я по работе')}>
             <div className="work-gallery">
               <Reel drift={-5}><CaseTile item={showcaseCases['partner-portal']} /></Reel>
-              <Reel drift={6}><CaseTile item={showcaseCases.skywallet} /></Reel>
-              <Reel drift={-12}><SoonTile brand="TMA" platform="Telegram" /></Reel>
-              <Reel drift={9}><SoonTile brand="White Label" platform="Web" /></Reel>
+              <Reel drift={4}><CaseTile item={showcaseCases.skywallet} /></Reel>
             </div>
           </WorkSection>
           <WorkSection id="concepts" title={t('А это я по фану')}>

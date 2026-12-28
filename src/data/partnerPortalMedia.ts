@@ -9,7 +9,7 @@ type SourceImage = {
   height: number
 }
 
-const partnerPortalMediaRevision = '20261206a'
+const partnerPortalMediaRevision = '20261228a'
 
 function image({ file, caption, width, height }: SourceImage): CaseImage {
   const stem = file.replace(/\.[^.]+$/, '').normalize('NFC')
@@ -29,8 +29,6 @@ function image({ file, caption, width, height }: SourceImage): CaseImage {
   }
 }
 
-const webhookHistory = image({ file: '8.Диагностика_интеграции.png', caption: 'История вебхуков', width: 6800, height: 4500 })
-
 const media = {
   discovery: [
     image({ file: '1.Discovery_исходная_ситуация.png', caption: 'Discovery — исходная ситуация, AS IS', width: 6800, height: 4500 }),
@@ -47,7 +45,7 @@ const media = {
   orderJourney: [
     image({ file: '4.Поиск_и_проверка_ордера.png', caption: 'Поиск и проверка ордера — этап 1', width: 6800, height: 4500 }),
     image({ file: '4.1.Поиск_и_проверка_ордера.png', caption: 'Поиск и проверка ордера — этап 2', width: 6800, height: 4500 }),
-    { ...webhookHistory, alt: 'Поиск и проверка ордера — этап 3', caption: 'Поиск и проверка ордера — этап 3' },
+    image({ file: '4.2.Поиск_и_проверка_ордера.png', caption: 'Поиск и проверка ордера — этап 3', width: 6800, height: 4500 }),
   ],
   business: image({ file: '5.Контроль_бизнеса.png', caption: 'Контроль бизнеса и ключевые показатели', width: 6800, height: 4500 }),
   orders: [
@@ -56,7 +54,7 @@ const media = {
   ],
   orderDetails: image({ file: '7.Детали_ордера.png', caption: 'Детали ордера', width: 6800, height: 4500 }),
   diagnostics: [
-    webhookHistory,
+    image({ file: '8.Диагностика_интеграции.png', caption: 'История вебхуков', width: 6800, height: 4500 }),
     image({ file: '8.1.Диагностика_интеграции.png', caption: 'Детали события вебхука', width: 6800, height: 4500 }),
   ],
   payouts: [

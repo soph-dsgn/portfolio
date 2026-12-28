@@ -42,7 +42,7 @@ export function MoscowTime() {
   const formatted = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'ru-RU', {
     timeZone: 'Europe/Moscow', hour: 'numeric', minute: '2-digit',
   }).format(now)
-  return <>{formatted} · {t('Москва')}</>
+  return <>{formatted} / {t('Москва')}</>
 }
 
 export function StorySocial({ location }: { location: string }) {
@@ -62,7 +62,7 @@ export function StoryFooterRow({ location }: { location: string }) {
   return <div className="story-finale-top">
     <div>
       <p>© 2026 {t(profile.name)}</p>
-      <p><MoscowTime /> · <Link to="/copyright">{t('Авторские права')}</Link> · <Link to="/privacy">{locale === 'en' ? 'Privacy' : 'Конфиденциальность'}</Link></p>
+      <p><MoscowTime /> / <Link to="/copyright">{t('Авторские права')}</Link> / <Link to="/privacy">{locale === 'en' ? 'Privacy' : 'Конфиденциальность'}</Link></p>
     </div>
     <StorySocial location={location} />
   </div>

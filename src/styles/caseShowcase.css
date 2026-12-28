@@ -414,7 +414,7 @@ html .case-shell--editorial .scc-section .case-editorial-text > p.case-narrative
   .scv-status-chip > span { box-shadow: 0 0 0 3px color-mix(in srgb, var(--light) 18%, transparent); }
   .scv-table-head { display: none; }
   .scv-table-row { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 14px 16px; border-radius: var(--r-s); }
-  .scv-table-row :is(span)::before { content: attr(data-label) ' · '; color: var(--sc-muted); }
+  .scv-table-row :is(span)::before { content: attr(data-label) ' / '; color: var(--sc-muted); }
   html .case-shell--editorial .scc-section .case-results > div { padding: 18px; border-radius: var(--r-m); }
   html .case-shell--editorial .scc-section .case-results dt { font-size: var(--fs-h2); line-height: var(--lh-h2); }
   html .case-shell--editorial .scc-section .case-editorial-text > * + * { margin-top: 14px; }

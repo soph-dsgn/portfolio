@@ -35,19 +35,9 @@ export function CaseTile({ item }: { item: ShowcaseCase }) {
       </div>
       <div className="case-credit">
         <h3>{item.brand}</h3>
-        <span>{item.platform}</span>
-        {metric && <p>{t(typeof metric === 'string' ? metric : metric.text)}</p>}
+        <p>{item.platform}{metric && ` / ${t(typeof metric === 'string' ? metric : metric.text)}`}</p>
       </div>
     </Link>
-  </article>
-}
-
-export function SoonTile({ brand, platform }: { brand: string; platform: string }) {
-  const { t } = useLocale()
-  return <article className="work-cover work-soon">
-    <span>{platform} · Soon</span>
-    <h3>{brand}</h3>
-    <p>{t(brand === 'TMA' ? 'Пишу кейс. Стираю. Пишу' : 'Ещё чуть-чуть покручу')}</p>
   </article>
 }
 

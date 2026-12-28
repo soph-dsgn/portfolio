@@ -50,7 +50,6 @@
   color:white;
   background:black;
 }
-.studio-hero::before { inset:0; background-position:center; }
 .studio-hero::after {
   content:"";
   position:absolute;
@@ -206,41 +205,27 @@
   .case-reel:hover :is(video,img), .sc-slide-open:hover video { transform:scale(1.055); }
 }
 .case-credit {
-  display:flex;
-  align-items:baseline;
-  justify-content:center;
-  gap:.6em;
-  color:#64646b;
-  font-size:clamp(15px,1.35cqw,24px);
-  line-height:1.2;
-  margin-top:clamp(14px,1.5cqw,26px);
+  margin-top:clamp(16px,1.65cqw,28px);
+  text-align:center;
 }
-.case-credit h3 { font-size:1.4em; font-weight:580; color:black; }
-.case-credit p::before { content:"·"; margin-right:.6em; }
+.case-credit h3 {
+  color:black;
+  font-size:clamp(24px,2.4cqw,40px);
+  line-height:1.08;
+  font-weight:600;
+}
+.case-credit p {
+  margin-top:clamp(5px,.5cqw,8px);
+  color:#515158;
+  font-size:clamp(14px,1.25cqw,20px);
+  font-weight:400;
+  line-height:1.35;
+  letter-spacing:-.02em;
+  text-wrap:balance;
+}
 
 #cases .work-slot:nth-child(1) { --width:65%; --left:17.5%; --ratio:1.48; }
-#cases .work-slot:nth-child(2) { grid-row:2; --width:55%; --left:2%; --offset:6cqw; --ratio:1.1; }
-#cases .work-slot:nth-child(3) { grid-row:2; --width:41%; --left:53%; --offset:5cqw; }
-#cases .work-slot:nth-child(4) { grid-row:2; --width:45%; --left:53%; --offset:33cqw; }
-.work-soon {
-  --glow:1cqw;
-  height:29cqw;
-  aspect-ratio:auto;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  color:#fff;
-  font-size:clamp(14px,1.45cqw,26px);
-  line-height:1.25;
-  gap:1em;
-  background:#0d1832;
-  box-shadow:
-    inset 0 calc(-5 * var(--glow)) calc(6 * var(--glow)) calc(-2 * var(--glow)) #144ccd,
-    inset 0 0 calc(4 * var(--glow)) #6694ff70;
-}
-.work-soon h3 { font-size:5.7cqw; font-weight:580; line-height:1; }
+#cases .work-slot:nth-child(2) { --width:53%; --left:23.5%; --offset:6cqw; --ratio:1.1; }
 
 #concepts .work-slot:nth-child(1) { --width:56%; --left:22%; }
 #concepts .work-slot:nth-child(2) { grid-row:2; --width:58%; --left:2%; --offset:5cqw; }
@@ -252,15 +237,8 @@
 
 @media (max-width:700px) {
   .work-slot { --radius:10.25cqw; }
-  .case-credit { flex-wrap:wrap; row-gap:4px; }
-  .case-credit p { width:100%; text-align:center; }
-  .case-credit p::before { content:none; }
   #cases .work-slot:nth-child(1), #concepts .work-slot:nth-child(1) { --width:92%; --left:4%; --ratio:4/3; }
-  #cases .work-slot:nth-child(2) { --width:82%; --left:3%; --offset:10cqw; }
-  #cases .work-slot:nth-child(3) { grid-row:3; --width:67%; --left:30%; --offset:9cqw; }
-  #cases .work-slot:nth-child(4) { grid-row:4; --width:74%; --left:5%; --offset:-3cqw; }
-  .work-soon { --glow:1.65cqw; height:max(152px,48cqw); gap:.6em; font-size:clamp(13px,3.35cqw,20px); }
-  .work-soon h3 { font-size:10cqw; }
+  #cases .work-slot:nth-child(2) { --width:82%; --left:9%; --offset:max(40px,10cqw); }
   #concepts .work-slot:nth-child(2) { --width:83%; --left:3%; --offset:7cqw; }
   #concepts .work-slot:nth-child(3) { grid-row:3; --width:70%; --left:27%; --offset:-4cqw; }
   #concepts .work-slot:nth-child(4) { grid-row:4; --width:71%; --left:4%; --offset:5cqw; }
@@ -273,7 +251,6 @@
 .studio .sc-lore-company img { width:26px; height:26px; border-radius:8px; }
 .studio .sc-lore-jobs .sc-lore-dates { color:#aaaab1; }
 .studio .sc-lore-jobs p:not(.sc-lore-company,.sc-lore-dates), .studio .sc-lore-label { color:#cdcdd3; }
-.studio .sc-lore-skills li[data-ai] { background:#184bb8; }
 .studio #contacts { position:relative; isolation:isolate; padding-top:var(--pause); }
 .studio .sc-dock { position:static; transform:none; justify-content:center; margin:32px auto; }
 .studio .sc-dock-group { box-shadow:none; }
@@ -285,8 +262,20 @@ html:has(.studio) { scroll-padding-top:0; }
 .studio-header[data-paper] { --bar-color:255 255 255; }
 .studio-header[data-paper] .studio-mark img { border-color:black; }
 
-.studio-header[data-scrolled] {
-  background:linear-gradient(to bottom,rgb(var(--bar-color)) 0%,rgb(var(--bar-color) / .95) 55%,transparent);
+/* Fade the tint and blur together beyond the bottom of the controls. */
+#intro > .studio-header::before {
+  content:"";
+  position:absolute;
+  inset:0 0 -45%;
+  z-index:-1;
+  pointer-events:none;
+  background-color:rgb(var(--bar-color) / .62);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+  mask-image:linear-gradient(to bottom,
+    black, #000000f5 12%, #000000d6 25%, #00000099 42%,
+    #00000059 58%, #00000021 76%, #00000008 89%, transparent);
+  opacity:var(--bar-opacity,0);
 }
 .studio-header .studio-menu { display:none; }
 

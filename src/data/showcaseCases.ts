@@ -59,7 +59,7 @@ export const showcaseCases: Record<'skywallet' | 'partner-portal', ShowcaseCase>
     title: '«Деньги ушли, а что с ордером?» Собрала Partner Portal, где можно найти обмен, сверить суммы и проверить, дошёл ли вебхук. Всё это без пинга в поддержку',
     points: ['Дашборд за период: обороты, комиссии, статусы', 'Поиск и проверка ордера в web и mobile', 'Диагностика вебхуков без переписки с поддержкой'],
     pills: [['Проверка ордера −20–30%'], ['Обращения в поддержку −15–25%']],
-    art: { stem: 'partner-portal-cover', width: 1280, height: 847, cover: true },
+    art: { stem: 'partner-portal-cover', width: 1280, height: 873, cover: true },
     tile: { stem: 'partner-portal-tile', width: 1280, height: 1400 },
     tileVideo: { src: '/optimized/home/partner-portal-tile.mp4?v=4x3', poster: '/optimized/home/partner-portal-video-poster.jpg?v=4x3' },
     brand: 'Partner Portal',

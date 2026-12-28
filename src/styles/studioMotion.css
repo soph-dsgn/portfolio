@@ -1,4 +1,4 @@
-/* Blue sticker set shared by the signature, folders and footer. */
+/* Blue sticker set shared by the signature and footer. */
 .decal {
   display:grid;
   place-items:center;
@@ -55,6 +55,15 @@
   opacity:0;
   transition:opacity .2s;
 }
+.stamp-dots {
+  display:none;
+  max-inline-size:none;
+  position:absolute;
+  inset:0 auto auto 0;
+  pointer-events:none;
+  mask-image:radial-gradient(circle,#000 1px,transparent 1.45px);
+  opacity:.22;
+}
 .stamp-target::before {
   content:"";
   position:absolute;
@@ -62,8 +71,7 @@
   translate:-50% -50%;
   width:min(520px,72vw);
   aspect-ratio:1;
-  background:radial-gradient(#ffffff2e 1.1px,transparent 1.2px) center / 14px 14px,
-             radial-gradient(closest-side,#6694ff22,#2365ff10 50%,transparent);
+  background:radial-gradient(closest-side,#6694ff22,#2365ff10 50%,transparent);
   mask-image:radial-gradient(closest-side,black,#0009 45%,transparent 74%);
 }
 .stamp-flower, .stamp-preview {
@@ -91,7 +99,7 @@
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   .stamp-layer[data-active] { cursor:none; }
-  .stamp-target { display:block; }
+  .stamp-target, .stamp-dots { display:block; }
   .stamp-layer[data-active] .stamp-target { opacity:1; }
   .stamp-preview { animation:preview-in .2s cubic-bezier(.34,1.56,.64,1); }
   @keyframes preview-in { from { opacity:0; scale:.9; } }
@@ -183,31 +191,59 @@
 }
 .file-cover:nth-of-type(2) { --file:#eeeef0; --spine:#b4b6bd; }
 .file-cover:nth-of-type(3) { --file:#1655e9; --spine:#0e3caa; color:white; }
-.file-back { position:absolute; inset:0; width:100%; height:100%; color:var(--spine); }
-.file-tab { position:absolute; inset:0 auto auto 0; width:28.6%; height:13%; display:grid; place-items:center; font:500 2.45cqw/1 monospace; text-transform:uppercase; }
+/* Both states share the same pocket. The sheets slide out from behind it. */
+.file-front, .file-back { pointer-events:none; }
+.file-back {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:visible;
+  clip-path:inset(-10% 0 1px);
+}
+.file-papers { transform:translateY(16px); }
+.file-papers use {
+  filter:drop-shadow(0 3px 8px #11193226);
+  transform-origin:154px 150px;
+}
+.file-papers use:nth-child(1) { transform:translate(178px,69px) rotate(10deg); }
+.file-papers use:nth-child(2) { transform:translate(141px,56px) rotate(-4deg); }
+.file-papers use:nth-child(3) { transform:translate(102px,30px) rotate(-14deg); }
 .file-front {
   position:absolute;
-  inset:19% 0 0;
+  inset:0;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:2.6cqw;
-  background:var(--file);
-  border-radius:4cqw;
+  padding:25cqw 6cqw 0;
+  gap:2.2cqw;
   font-size:2.6cqw;
   letter-spacing:-.03em;
-  box-shadow:inset 0 3px 2px #ffffff6b,0 -10px 24px #0003;
-  transition:transform .35s var(--sc-ease);
-  transform-origin:bottom;
+  isolation:isolate;
 }
-.file-front::after { content:""; position:absolute; inset:auto 0 7%; height:7%; border-block:1px solid currentColor; opacity:.13; }
+.file-front::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 580 390' preserveAspectRatio='none'%3E%3Cpath d='M1 158Q-2 117 39 117H263C301 117 307 196 350 196H541Q584 196 578 237L558 351Q551 390 514 390H66Q27 390 22 351Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--file) 44%,transparent) 30%,
+    color-mix(in srgb,var(--file) 74%,transparent) 60%,
+    color-mix(in srgb,var(--file) 90%,transparent) 78%,
+    var(--spine));
+  -webkit-backdrop-filter:blur(.85cqw);
+  backdrop-filter:blur(.85cqw);
+}
 .file-front strong { font-size:10cqw; letter-spacing:-.065em; line-height:.98; font-weight:600; }
-.file-front .decal { position:absolute; width:17%; right:6%; top:-4%; rotate:12deg; transition:rotate .4s; }
-.file-front .decal:last-child { left:7%; top:5%; rotate:-14deg; width:14%; }
-.file-cover:is(:hover,:focus-visible) .file-front { transform:perspective(900px) rotateX(-7deg); }
-.file-cover:hover .decal { rotate:-4deg; }
-.file-cover:hover .decal:last-child { rotate:6deg; }
+.file-cover:focus-visible .file-papers { transform:none; }
+@media (hover:hover) and (pointer:fine) {
+  .file-cover:hover .file-papers { transform:none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .file-papers { transition:transform .25s var(--sc-ease); }
+}
 html:has(.file-dialog[open]) { overflow:hidden; }
 .file-dialog {
   width:min(620px,94vw);
@@ -320,7 +356,6 @@ html:has(.file-dialog[open]) { overflow:hidden; }
   .end-links nav:nth-of-type(2) { grid-row:3; grid-column:1/-1; }
   .end-links :is(a,span) { padding-block:7px; }
   .file-front { font-size:3.1cqw; }
-  .file-tab { font-size:3cqw; }
   .studio .files-stage h2 { font-size:9.5vw; }
   .studio .experience-light h2 { max-width:7em; text-wrap:balance; font-size:12vw; }
 }
@@ -328,6 +363,5 @@ html:has(.file-dialog[open]) { overflow:hidden; }
   .files { height:auto; }
   .files-stage { position:static; display:flex; flex-direction:column; gap:48px; height:auto; padding:var(--pause) 0; }
   .files-stage > * { transform:none!important; opacity:1!important; }
-  .file-cover .file-front,.file-front .decal { transition:none; }
   .toss { cursor:default; touch-action:auto; }
 }

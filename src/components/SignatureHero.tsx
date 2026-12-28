@@ -84,7 +84,7 @@ export function SignatureHero() {
           <Signature focus={focus} />
         </h1>
         <p>UX/UI &amp; Product Designer</p>
-        <p>{t('Москва · FinTech и B2B · 4px enjoyer')}</p>
+        <p>{t('Москва / FinTech и B2B / 4px enjoyer')}</p>
       </div>
     </section>
   </>

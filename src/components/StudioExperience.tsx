@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion'
 import { experience, education, toolLogos } from '../data/portfolio'
 import { useLocale } from '../i18n/locale'
 import { FocusHeading } from './FocusHeading'
 import { Icon } from './Icon'
-import { Sticker } from './StudioStickers'
 
 function Pair() {
   return <svg className="face-pair" viewBox="0 0 142 84" fill="none" stroke="white" aria-hidden="true">
@@ -21,7 +20,32 @@ function Pair() {
 
 const labels = ['Опыт работы', 'Обучение', 'Навыки']
 const entries = [[...experience].reverse(), education]
-const stickers = [['pointer','grid'],['wire','spark'],['key','bezier']] as const
+
+function FolderContents() {
+  const id = useId()
+  return <svg viewBox="0 0 580 390" className="file-back" aria-hidden="true">
+    <defs>
+      <linearGradient id={id + '-paper'} x2=".16" y2="1">
+        <stop stopColor="#f8f9ff" />
+        <stop offset="1" stopColor="#dae1f0" />
+      </linearGradient>
+      <g id={id + '-sheet'}>
+        <rect width="308" height="282" rx="26" fill={`url(#${id}-paper)`} stroke="#fff" strokeWidth="3" />
+        <g strokeLinecap="round">
+          <path d="M37 39H271" stroke="#c1c7d9" strokeWidth="17" />
+          <path d="M35 78H147 M170 78H273 M35 107H273 M35 136H273 M35 165H219 M35 216H273 M35 245H175"
+            stroke="#c9cede" strokeWidth="10" />
+        </g>
+      </g>
+    </defs>
+    <rect x="22" y="38" width="536" height="352" rx="42" fill="var(--spine)" />
+    <g className="file-papers">
+      <use href={`#${id}-sheet`} />
+      <use href={`#${id}-sheet`} />
+      <use href={`#${id}-sheet`} />
+    </g>
+  </svg>
+}
 
 function Folder({ index, progress, open }: { index: number; progress: MotionValue<number>; open: () => void }) {
   const { t } = useLocale()
@@ -36,7 +60,7 @@ function Folder({ index, progress, open }: { index: number; progress: MotionValu
   const scale = useTransform(progress,leave,[1,index === 2 ? 1 : .91])
   const opacity = useTransform(progress,leave,[1,index === 2 ? 1 : 0])
   const item = labels[index]
-  const subtitle = index === 2 ? 'Figma, ProtoPie, Principle' : entries[index].map(row => t(row.company)).join(' · ')
+  const subtitle = index === 2 ? 'Figma, ProtoPie, Principle' : entries[index].map(row => t(row.company)).join(' / ')
   return <motion.button type="button" className="file-cover" style={{ x, y, rotate, scale, opacity }}
     onFocus={e => {
       if (!e.currentTarget.matches(':focus-visible') || matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -44,14 +68,10 @@ function Folder({ index, progress, open }: { index: number; progress: MotionValu
       window.scrollTo({top: scrollY + stage.getBoundingClientRect().top + (stage.offsetHeight - innerHeight) * (at+.06), behavior:'instant'})
     }}
     onClick={open} aria-haspopup="dialog" aria-label={t(item)}>
-    <svg viewBox="0 0 580 390" className="file-back" aria-hidden="true">
-      <path fill="currentColor" d="M0 22Q0 0 22 0H147Q166 0 166 22V28Q166 50 188 50H553Q580 50 580 77V350Q580 390 540 390H40Q0 390 0 350Z"/>
-    </svg>
-    <span className="file-tab">{t(item)}</span>
+    <FolderContents />
     <span className="file-front">
       <strong>{t(item)}</strong>
       <span>{subtitle}</span>
-      {stickers[index].map(design => <Sticker key={design} design={design}/>)}
     </span>
   </motion.button>
 }
@@ -71,14 +91,14 @@ function Details({ index, close }: { index: number; close: () => void }) {
       <button type="button" className="file-close" aria-label={t('Закрыть')} onClick={() => ref.current?.close()}><Icon name="close" /></button>
       <h3 id="file-heading">{t(labels[index])}</h3>
       {index === 2 ? <ul className="sc-lore-skills">
-        {toolLogos.map(tool => <li key={tool.id} data-ai={tool.ai || undefined}>
+        {toolLogos.map(tool => <li key={tool.id}>
           <img src={tool.src} width="18" height="18" alt="" />{t(tool.label)}
         </li>)}
       </ul> : entries[index].map(row => <section key={row.company}>
         <h4>{row.logo && <img src={row.logo} alt="" width="34" height="34" />}
           {row.certificateUrl ? <a href={row.certificateUrl} target="_blank" rel="noreferrer">{t(row.company)}</a> : t(row.company)}
         </h4>
-        <p>{t(row.role)} · {t(row.period)}</p>
+        <p>{t(row.role)} / {t(row.period)}</p>
         {row.summary && <p>{t(row.summary)}</p>}
       </section>)}
     </article>
