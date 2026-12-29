@@ -3,27 +3,13 @@ import type { MotionValue } from 'framer-motion'
 import { usePointerMotion } from '../lib/pointerMotion'
 import { useLocale } from '../i18n/locale'
 
+import { publicAsset } from '../lib/publicAsset'
 import { designs } from '../lib/stickerDesigns'
 type Design = typeof designs[number]
 
 export function Sticker({ design }: { design: Design }) {
-  return <span aria-hidden="true" className={'decal decal-' + design}>
-    {design === 'key' ? <b>4px</b> : design === 'grid' ? <b>UX</b> :
-      <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-        {design === 'pointer' && <path d="M12 9L90 49 58 57 43 90Z" fill="#1763ff" stroke="white" strokeWidth="7" />}
-        {design === 'pixel' && <path d="M15 30h10V20h15v10h20V20h15v10h10v25H75v10H65v10H55v10H45V75H35V65H25V55H15Z" fill="currentColor" stroke="none" />}
-        {design === 'wire' && <g transform="rotate(22 50 50)" strokeWidth="2.4">
-          <circle cx="50" cy="50" r="43"/><ellipse cx="50" cy="50" rx="26" ry="43"/>
-          <path d="M7 50h86M50 7v86M13 28Q50 42 87 28M13 72Q50 58 87 72"/>
-        </g>}
-        {design === 'bezier' && <>
-          <path d="M12 80Q50 -33 88 80M13 24h74" />
-          <g fill="currentColor"><circle cx="13" cy="24" r="5"/><circle cx="87" cy="24" r="5"/><path d="M43 17h14v14H43zM6 74h12v12H6zM82 74h12v12H82z"/></g>
-        </>}
-        {design === 'spark' && <path d="M50 8Q53 47 92 50Q53 53 50 92Q47 53 8 50Q47 47 50 8" fill="currentColor"/>}
-        {design === 'undo' && <path d="M38 27L16 48l22 21M19 48h43q24 0 19 26" strokeLinecap="round" strokeWidth="10"/>}
-      </svg>}
-  </span>
+  return <img className="decal" src={publicAsset('/stickers/' + design + '.webp')}
+    width="120" height="120" alt="" draggable={false} />
 }
 
 type Stamp = { id: number; left: number; top: number; design: Design; angle: number }
@@ -132,11 +118,49 @@ function useStampDots(enabled: boolean) {
 export function StampLayer({ focus }: { focus: MotionValue<number> }) {
   const { locale } = useLocale()
   const [stamps, setStamps] = useState<Stamp[]>([])
+  const layer = useRef<HTMLButtonElement>(null)
+  const [peeling, setPeeling] = useState(false)
   const cursor = useRef<HTMLSpanElement>(null)
   const interactive = usePointerMotion()
   const { canvas, setPointer } = useStampDots(interactive)
   const nextId = (stamps.at(-1)?.id ?? -1) + 1
   const ru = locale === 'ru'
+  async function peelAll() {
+    const button = layer.current
+    if (!button || peeling) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setStamps([])
+      return
+    }
+
+    setPeeling(true)
+    const height = button.clientHeight
+    const nodes = button.querySelectorAll<HTMLElement>('.stamp')
+    const drops = stamps.map(({ top, angle }, index) => {
+      const node = nodes[index]
+      const distance = height * (1 - top) + node.offsetWidth
+      const drift = (Math.random() - .5) * 150
+      const spin = (Math.random() - .5) * 220
+      // A small upward tug, then constant acceleration past the bottom edge.
+      const frames = Array.from({ length: 21 }, (_, step) => {
+        const t = step / 20
+        const y = distance * t * t - 140 * t * (1 - t)
+        return {
+          translate: `calc(-50% + ${drift * t}px) calc(-50% + ${y}px)`,
+          rotate: `${angle + spin * t}deg`,
+        }
+      })
+      return node.animate(frames, {
+        duration: 100 + 22 * Math.sqrt(distance),
+        delay: (stamps.length - 1 - index) * 22,
+        fill: 'forwards',
+      }).finished
+    })
+    await Promise.allSettled(drops)
+    setStamps([])
+    setPeeling(false)
+  }
+
   const move = (event: PointerEvent<HTMLButtonElement>) => {
     if (!interactive || event.pointerType !== 'mouse' || !cursor.current) return
     const button = event.currentTarget
@@ -159,7 +183,7 @@ export function StampLayer({ focus }: { focus: MotionValue<number> }) {
     if (interactive) focus.set(90)
   }
   return <>
-    <button className="stamp-layer" type="button" aria-label={ru ? 'Добавить стикер' : 'Add a sticker'}
+    <button ref={layer} className="stamp-layer" disabled={peeling} type="button" aria-label={ru ? 'Добавить стикер' : 'Add a sticker'}
       onPointerEnter={move} onPointerMove={move} onPointerDown={move}
       onPointerLeave={leave} onPointerCancel={leave}
       onClick={event => {
@@ -176,16 +200,11 @@ export function StampLayer({ focus }: { focus: MotionValue<number> }) {
           <Sticker design={design}/>
         </span>)}
       <span ref={cursor} className="stamp-target" aria-hidden="true">
-        {stamps.length ? <span className="stamp-preview" key={nextId}>
-          <Sticker design={designs[nextId % designs.length]}/>
-        </span> : <svg className="stamp-flower" viewBox="0 0 100 100" fill="none" stroke="white" strokeLinecap="round" strokeLinejoin="round">
-          <path fill="white" fillOpacity=".11" strokeOpacity=".32" strokeDasharray="6 6" strokeLinecap="round" strokeWidth="1.5"
-            d="M37 18Q50 1 63 18Q86 13 83 37Q100 50 83 63Q86 87 63 82Q50 99 37 82Q14 87 17 63Q0 50 17 37Q14 13 37 18Z"/>
-          <path d="M40 50h20M50 40v20" strokeOpacity=".55" strokeWidth="2.4"/>
-        </svg>}
+        <img className="stamp-silhouette" alt="" draggable={false}
+          src={publicAsset('/stickers/' + designs[nextId % designs.length] + '.webp')} />
       </span>
     </button>
-    {stamps.length > 0 && <button className="clear-stamps" type="button" onClick={() => setStamps([])}>
+    {stamps.length > 0 && !peeling && <button className="clear-stamps" type="button" onClick={peelAll}>
       [ {ru ? 'отклеить всё' : 'peel them all off'} ]
     </button>}
   </>

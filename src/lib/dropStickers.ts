@@ -9,7 +9,9 @@ export function dropStickers(tray: HTMLElement) {
   if (!elements.length) return () => {}
   const size = elements[0].offsetWidth
   const entered = elements.map(() => false)
-  const cols = Math.ceil(elements.length / 2)
+  const capacity = Math.max(1, Math.floor(w / (size * 1.18)))
+  const rows = Math.max(2, Math.ceil(elements.length / capacity))
+  const cols = Math.ceil(elements.length / rows)
   const controller = new AbortController()
   const options = {signal: controller.signal}
   const wall = (x:number,y:number,width:number,height:number,angle=0) =>

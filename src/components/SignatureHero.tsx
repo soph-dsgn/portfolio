@@ -40,7 +40,13 @@ function Signature({ focus }: { focus: MotionValue<number> }) {
       return
     }
     const drawing = animate(progress, 1, { duration: 1.65, ease: [.3, .08, .68, 1] })
-    return () => drawing.stop()
+    if (document.querySelector('.initial-loader[data-phase=cover]')) drawing.pause()
+    const start = () => drawing.play()
+    document.addEventListener('initial-ui-ready', start, { once: true })
+    return () => {
+      document.removeEventListener('initial-ui-ready', start)
+      drawing.stop()
+    }
   }, [progress, reduced])
 
   return <svg className="signature" viewBox="0 0 940 390" aria-hidden="true">
@@ -84,7 +90,7 @@ export function SignatureHero() {
           <Signature focus={focus} />
         </h1>
         <p>UX/UI &amp; Product Designer</p>
-        <p>{t('Москва / FinTech и B2B / 4px enjoyer')}</p>
+        <p>{t('Moscow based / FinTech и B2B / 4px enjoyer')}</p>
       </div>
     </section>
   </>

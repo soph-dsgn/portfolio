@@ -1,32 +1,12 @@
-/* Blue sticker set shared by the signature and footer. */
+/* Die-cut artwork shared by the signature and footer. */
 .decal {
-  display:grid;
-  place-items:center;
+  display:block;
   width:100%;
-  aspect-ratio:1;
-  container-type:inline-size;
-  border-radius:26%;
-  color:white;
-  background:#1251f4;
-  box-shadow:inset 0 1px 3px #fff9,inset 0 -3px 4px #001c6736,0 3px 7px #00184930;
+  height:auto;
+  filter:drop-shadow(0 2px 2px #0f092339);
   user-select:none;
   pointer-events:none;
 }
-.decal svg { width:100%; display:block; }
-.decal b { font-size:46cqw; font-weight:700; letter-spacing:-.08em; }
-.decal-pointer { background:#15171d; }
-.decal-grid { background:linear-gradient(#fff4 1px,transparent 1px),linear-gradient(90deg,#fff4 1px,transparent 1px),#175afa; background-size:12.5% 12.5%; }
-.decal-pixel { color:#1145ef; background:white; }
-.decal-key { background:linear-gradient(145deg,#dae6ff,#fff 60%,#97b3eb); color:#0a1a39; }
-.decal-key b { font-size:37cqw; }
-.decal-wire { background:#0b0c12; color:#94caff; }
-.decal-bezier { background:#aecaff; color:#101e3d; }
-.decal-spark {
-  background:#070b1a;
-  box-shadow:inset 0 -12px 10px -4px #ffffff70,inset 0 -22px 18px -5px #6694ff80,inset 0 -42px 32px -16px #144ccd,inset 0 3px 6px #2365ff40;
-}
-.decal-spark svg { filter:drop-shadow(0 0 8px #61aaff); }
-.decal-undo { background:linear-gradient(140deg,#78b3ff,#124efc 60%,#072c9c); }
 
 .stamp-layer {
   position:absolute;
@@ -73,19 +53,14 @@
   background:radial-gradient(closest-side,#6694ff22,#2365ff10 50%,transparent);
   mask-image:radial-gradient(closest-side,black,#0009 45%,transparent 74%);
 }
-.stamp-flower, .stamp-preview {
+.stamp-silhouette {
+  filter:brightness(0) invert(1);
+  opacity:.15;
   display:block;
   width:100%;
   rotate:var(--tilt,0deg);
   transition:rotate .15s ease-out;
 }
-.stamp-preview { opacity:.28; }
-.stamp-preview .decal {
-  background:#ffffff75;
-  box-shadow:none;
-  color:white;
-}
-.stamp-preview .decal svg { filter:brightness(0) invert(1); }
 .studio .clear-stamps {
   position:absolute;
   bottom:5%;
@@ -97,11 +72,9 @@
   font-size:15px;
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  .stamp-layer[data-active] { cursor:none; }
+  .stamp-layer:enabled[data-active] { cursor:none; }
   .stamp-target, .stamp-dots { display:block; }
-  .stamp-layer[data-active] .stamp-target { opacity:1; }
-  .stamp-preview { animation:preview-in .2s cubic-bezier(.34,1.56,.64,1); }
-  @keyframes preview-in { from { opacity:0; scale:.9; } }
+  .stamp-layer:enabled[data-active] .stamp-target { opacity:1; }
 }
 @media (prefers-reduced-motion:no-preference) {
   .stamp .decal { animation:stick .32s cubic-bezier(.24,1.56,.36,1) both; }
@@ -221,13 +194,28 @@
   letter-spacing:-.03em;
   isolation:isolate;
 }
-.file-front::before {
+.file-front::before, .file-stickers {
   transform-origin:bottom center;
   transform:perspective(320cqw) rotateX(var(--open-angle,0deg));
-  content:"";
   position:absolute;
-  z-index:-1;
   inset:0;
+}
+.file-stickers .decal { position:absolute; }
+.file-stickers .decal:first-child {
+  width:18%;
+  left:5%;
+  top:32%;
+  rotate:-12deg;
+}
+.file-stickers .decal:last-child {
+  width:15%;
+  right:5%;
+  bottom:3%;
+  rotate:14deg;
+}
+.file-front::before {
+  content:"";
+  z-index:-1;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 580 390' preserveAspectRatio='none'%3E%3Cpath d='M1 158Q-2 117 39 117H263C301 117 307 196 350 196H541Q584 196 578 237L558 351Q551 390 514 390H66Q27 390 22 351Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
   background:linear-gradient(180deg,
     color-mix(in srgb,var(--file) 44%,transparent) 30%,
@@ -245,7 +233,7 @@
   .file-cover:hover .file-papers { transform:none; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .file-front::before, .file-papers { transition:transform .25s var(--sc-ease); }
+  .file-front::before, .file-stickers, .file-papers { transition:transform .25s var(--sc-ease); }
 }
 html:has(.file-dialog[open]) { overflow:hidden; }
 .file-dialog {
@@ -362,8 +350,8 @@ html:has(.file-dialog[open]) { overflow:hidden; }
   .end-links { grid-template-columns:auto 1fr auto; }
   .end-links p { grid-column:1/-1; }
   .sticker-tray { height:min(52vw,36svh); }
-  .toss { width:min(16vw,11svh); }
-  .toss:nth-child(n+9) { display:none; }
+  .toss { width:min(15vw,10svh); }
+  .toss:nth-child(n+13) { display:none; }
 }
 @media (max-width:600px) {
   .studio-end { padding-top:44px; }

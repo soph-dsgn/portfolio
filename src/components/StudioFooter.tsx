@@ -45,7 +45,7 @@ function StickerTray() {
     }
   }, [])
   return <div ref={ref} className="sticker-tray" inert>
-    {[...designs,...designs.slice(3),...designs.slice(0,3)].map((design,i) =>
+    {[...designs,...designs.slice(3,9)].map((design,i) =>
       <button key={i} type="button" className="toss" aria-label={(locale === 'ru' ? 'Подбросить стикер ' : 'Toss sticker ') + (i+1)}>
         <Sticker design={design}/>
       </button>)}

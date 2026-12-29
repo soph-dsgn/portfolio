@@ -1,63 +1,54 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { motionTokens } from '../lib/motion'
+import { useReducedMotion } from 'framer-motion'
 import { waitForPrimaryFont, waitForReactLayout } from '../lib/criticalReadiness'
+import './InitialLoader.css'
 
-const loaderFailSafe = 2500
-
-function waitForHeroImage() {
-  const image = document.querySelector<HTMLImageElement>('[data-lcp-image]')
-  if (!image) return Promise.resolve()
-  const loaded = image.complete
-    ? Promise.resolve()
-    : new Promise<void>(resolve => {
-      image.addEventListener('load', () => resolve(), { once: true })
-      image.addEventListener('error', () => resolve(), { once: true })
-    })
-  return loaded.then(() => image.decode().catch(() => undefined))
-}
-
-/** One document bootstrap, outside the router: page navigation never restarts it. */
+/** One continuous stroke covers the viewport, then its tail reveals the page. */
 export function InitialLoader() {
-  const [loading, setLoading] = useState(() => {
-    const root = document.getElementById('root')
-    return Boolean(root?.hasAttribute('data-initial-loading') && !root.hasAttribute('data-loader-failsafe'))
-  })
   const reduced = useReducedMotion()
+  const [phase, setPhase] = useState<'cover' | 'reveal' | 'done'>(reduced ? 'done' : 'cover')
 
   useEffect(() => {
-    if (!loading) return
-    let cancelled = false
-    let frame = 0
-    const started = performance.now()
-    let assemblyTimer = 0
-    let finished = false
-    const finish = () => {
-      if (cancelled || finished) return
-      finished = true
-      window.clearTimeout(failSafe)
-      document.getElementById('root')?.removeAttribute('data-initial-loading')
+    if (phase !== 'cover' || reduced) return
+    const reveal = () => {
       document.dispatchEvent(new Event('initial-ui-ready'))
-      setLoading(false)
+      setPhase('reveal')
     }
-    // The loader is allowed to wait for the committed layout, the one font used
-    // above the fold and the actual hero image. Canvas positioning and offscreen
-    // media continue independently after the interface becomes interactive.
-    const failSafe = window.setTimeout(finish, loaderFailSafe)
-    void Promise.all([waitForReactLayout(), waitForPrimaryFont(), waitForHeroImage()]).then(() => {
-      if (cancelled) return
-      assemblyTimer = window.setTimeout(() => { frame = requestAnimationFrame(finish) },
-        reduced ? 0 : Math.max(0, 420 - (performance.now() - started)))
+    let cancelled = false
+    const timeout = window.setTimeout(reveal, 2500)
+    const stroke = document.querySelector('.initial-loader path')!
+    const covered = Promise.allSettled(stroke.getAnimations().map(animation => animation.finished))
+    void Promise.all([covered, waitForReactLayout(), waitForPrimaryFont()]).then(() => {
+      if (!cancelled) reveal()
     })
-    return () => { cancelled = true; window.clearTimeout(failSafe); window.clearTimeout(assemblyTimer); cancelAnimationFrame(frame) }
-  }, [loading, reduced])
+    return () => {
+      cancelled = true
+      window.clearTimeout(timeout)
+    }
+  }, [phase, reduced])
 
-  return <AnimatePresence>
-    {loading && <motion.div className="initial-loader" key="initial-loader"
-      role="status" aria-live="polite" initial={false} animate={{ opacity: 1 }}
-      exit={reduced ? { opacity: 0 } : { opacity: 0, clipPath: 'inset(0 0 100% 0)' }} transition={{ duration: reduced ? motionTokens.reduced : .42, ease: motionTokens.ease }}>
-      <span className="sr-only">Минутку, расставляю всё по местам</span>
-      <div className="opening-guides" aria-hidden="true"><i /><i /><i /></div>
-    </motion.div>}
-  </AnimatePresence>
+  if (phase === 'done' || reduced) return null
+  return <div className="initial-loader" data-phase={phase} role="status">
+    <span className="sr-only">Загрузка</span>
+    <svg viewBox="0 0 1000 800" preserveAspectRatio="none" aria-hidden="true">
+      <path pathLength="1" strokeLinecap="round" strokeLinejoin="round" fill="none"
+        onAnimationEnd={event => {
+          if (event.animationName === 'ink-reveal') setPhase('done')
+        }}
+        d="M-210 295 Q-5 15 190 -95
+           Q280 -130 240 -45 Q35 95 -78 275
+           Q-112 345 -20 290 Q170 90 455 -75
+           Q550 -120 480 -35 Q140 200 -60 495
+           Q-95 573 0 500 Q280 183 710 -60
+           Q820 -108 724 -17 Q258 278 -45 725
+           Q-82 815 13 732 Q388 285 975 -48
+           Q1090 -100 1007 -10 Q433 345 68 855
+           Q20 930 141 850 Q555 397 1070 159
+           Q1150 142 1065 214 Q610 478 340 867
+           Q300 938 418 860 Q748 525 1080 396
+           Q1175 358 1097 432 Q802 618 614 861
+           Q575 930 700 858 Q900 685 1105 619
+           Q1160 625 1095 685 L805 950" />
+    </svg>
+  </div>
 }

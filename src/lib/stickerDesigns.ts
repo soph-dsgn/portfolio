@@ -1,1 +1,1 @@
-export const designs = ['pointer', 'grid', 'pixel', 'key', 'wire', 'bezier', 'spark', 'undo'] as const
+export const designs = ['cursor', 'copy-paste', 'spacing', 'dropper', 'esc', 'sprint', 'eyes', 'figma', 'years', 'mouse', 'command', 'grid'] as const

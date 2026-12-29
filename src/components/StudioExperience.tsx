@@ -3,6 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } f
 import { experience, education, skillGroups, toolLogos } from '../data/portfolio'
 import { useLocale } from '../i18n/locale'
 import { FocusHeading } from './FocusHeading'
+import { Sticker } from './StudioStickers'
 import { Icon } from './Icon'
 
 function Pair() {
@@ -20,6 +21,7 @@ function Pair() {
 
 const labels = ['Опыт работы', 'Обучение', 'Навыки']
 const subtitles = ['Какие продукты я проектировала', 'Что из учёбы пригодилось в работе', 'Как я выбираю инструменты под задачу']
+const coverStickers = [['years', 'sprint'], ['eyes', 'cursor'], ['figma', 'command']] as const
 const entries = [[...experience].reverse(), education]
 
 function FolderContents() {
@@ -70,6 +72,9 @@ function Folder({ index, progress, open }: { index: number; progress: MotionValu
     onClick={open} aria-haspopup="dialog" aria-label={t(item)} aria-description={t(subtitles[index])}>
     <FolderContents />
     <span className="file-front">
+      <span className="file-stickers" aria-hidden="true">
+        {coverStickers[index].map(design => <Sticker key={design} design={design} />)}
+      </span>
       <strong>{t(item)}</strong>
       <span>{t(subtitles[index])}</span>
     </span>
