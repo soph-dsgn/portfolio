@@ -1,5 +1,6 @@
-import { useSyncExternalStore } from 'react'
-import { Link } from 'react-router-dom'
+import { useRef, useSyncExternalStore } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { publicAsset } from '../lib/publicAsset'
 import { useLocale } from '../i18n/locale'
 import { consentEvent, getAnalyticsConsent, setAnalyticsConsent } from '../lib/analyticsConsent'
 
@@ -12,22 +13,58 @@ export function PrivacySettings({ banner = false }: { banner?: boolean }) {
   const { locale } = useLocale()
   const consent = useSyncExternalStore(subscribe, getAnalyticsConsent)
   const english = locale === 'en'
-  const title = english ? 'Privacy' : 'Конфиденциальность'
-  if (banner && consent !== null) return null
-  const controls = <div className="privacy-actions">
-    <button type="button" aria-pressed={consent === 'deny'} onClick={() => setAnalyticsConsent('deny')} title={english ? 'No trackers' : 'Без трекеров'}>{english ? 'Decline' : 'Отклонить'}</button>
-    <button type="button" aria-pressed={consent === 'allow'} onClick={() => setAnalyticsConsent('allow')} title={english ? 'Allow session recording too' : 'Разрешить ещё и запись сессий'}>
-      {english ? 'Accept' : 'Принять'}
+  const { pathname } = useLocation()
+  if (!banner) return <InlineChoice consent={consent} english={english} />
+  if (consent !== null || pathname === '/privacy') return null
+  return <aside className="analytics-notice" aria-labelledby="analytics-heading">
+    <ConsentCard />
+  </aside>
+}
+
+export function AnalyticsSettingsButton() {
+  const { locale } = useLocale()
+  const dialog = useRef<HTMLDialogElement>(null)
+  const english = locale === 'en'
+  return <>
+    <button type="button" className="analytics-open" aria-haspopup="dialog"
+      onClick={() => dialog.current?.showModal()}>
+      {english ? 'Analytics settings' : 'Настройки аналитики'}
     </button>
+    <dialog className="analytics-dialog" ref={dialog} aria-labelledby="analytics-settings-heading">
+      <ConsentCard close={() => dialog.current?.close()} />
+    </dialog>
+  </>
+}
+
+function ConsentCard({ close }: { close?: () => void }) {
+  const { locale } = useLocale()
+  const consent = useSyncExternalStore(subscribe, getAnalyticsConsent)
+  const english = locale === 'en'
+  const choose = (value: 'allow' | 'deny') => {
+    close?.()
+    if (value !== consent) setAnalyticsConsent(value)
+  }
+  return <div className="analytics-card">
+    <div className="analytics-heading">
+      <img src={publicAsset('/stickers/eyes.webp')} alt="" width="50" height="50" />
+      <h2 id={close ? 'analytics-settings-heading' : 'analytics-heading'}>
+        {english ? 'A little tracking, just for UX' : 'Немного слежки, но только ради UX'}
+      </h2>
+      {close && <button className="analytics-close" type="button" onClick={close}
+        aria-label={english ? 'Close' : 'Закрыть'}>×</button>}
+    </div>
+    <p>{english
+      ? 'Yandex Metrica collects visit statistics. If you accept, Metrica and Clarity also record sessions. Decline to turn off all analytics'
+      : 'Яндекс Метрика собирает статистику посещений. С вашего согласия Метрика и Clarity также записывают сессии. При отказе вся аналитика отключается'}</p>
+    <Link to="/privacy" onClick={close}>{english ? 'Privacy policy' : 'Политика конфиденциальности'}</Link>
+    {consent && <p className="analytics-status">{consent === 'allow'
+      ? (english ? 'Analytics enabled' : 'Аналитика включена')
+      : (english ? 'Analytics disabled' : 'Аналитика выключена')}</p>}
+    <div className="analytics-buttons">
+      <button type="button" onClick={() => choose('deny')}>{english ? 'Decline' : 'Отклонить'}</button>
+      <button type="button" onClick={() => choose('allow')}>{english ? 'Accept' : 'Принять'}</button>
+    </div>
   </div>
-  // Banner copy is the author's: a joke headline, the reason in one line, the policy linked from «слежки».
-  return banner ? <aside className="privacy-banner" aria-label={title} aria-describedby="privacy-banner-text">
-    <p className="privacy-banner-title">{english
-      ? <>A little <Link to="/privacy" title="Privacy and cookie policy">tracking</Link>, but only for UX 👀</>
-      : <>Немного <Link to="/privacy" title="Политика конфиденциальности и использования файлов cookie">слежки</Link>, но только ради UX 👀</>}</p>
-    <p id="privacy-banner-text">{english ? 'Metrica and Clarity show me where the site works and where it needs fixing' : 'Метрика и Clarity помогают понять, где сайт ок, а где надо чинить'}</p>
-    {controls}
-  </aside> : <InlineChoice consent={consent} english={english} />
 }
 
 /** Policy page: one line in the document's own voice that shows the current choice and flips it. */

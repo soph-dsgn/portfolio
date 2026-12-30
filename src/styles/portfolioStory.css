@@ -18,15 +18,10 @@
 .story-social a:hover { color: var(--text-primary); }
 .story-social svg { width: 18px; height: 18px; }
 
-.privacy-banner, .privacy-settings { background: var(--surface-primary); color: var(--text-primary); padding: 20px; border-radius: var(--radius-control); }
-.privacy-banner { position: fixed; z-index: 150; bottom: 16px; right: var(--page-gutter); width: min(420px, calc(100% - var(--page-gutter) * 2)); border: 1px solid var(--border-subtle); }
-.privacy-banner p, .privacy-settings p { font-size: 14px; line-height: 1.5; max-width: 60ch; }
-.privacy-banner a { text-decoration: underline; text-underline-offset: 3px; }
+.privacy-settings { background: var(--surface-primary); color: var(--text-primary); padding: 20px; border-radius: var(--radius-control); }
+.privacy-settings p { font-size: 14px; line-height: 1.5; max-width: 60ch; }
 .privacy-settings { margin-top: var(--space-layout); padding: var(--card-padding); }
 .privacy-settings h2 { font-size: var(--type-h3-size); margin-bottom: 12px; }
-.privacy-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.privacy-actions button { padding: 8px 12px; min-height: 40px; border: 1px solid var(--border-subtle); background: var(--surface-secondary); color: inherit; border-radius: var(--radius-small); cursor: pointer; }
-.privacy-actions button:is(:hover, [aria-pressed="true"]) { background: var(--accent-primary); color: var(--accent-ink); }
 .case-shell--editorial .case-results > div { background: var(--surface-secondary); }
 .case-shell--editorial .case-results dt { color: var(--accent-primary); }
 .case-inline-pagination-active { background: var(--accent-primary); }

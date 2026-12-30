@@ -1,3 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><clipPath id="bc"><rect width="512" height="512" rx="148"/></clipPath><filter id="bf" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="46"/></filter></defs>
-<g clip-path="url(#bc)"><rect width="512" height="512" fill="#3b7dff"/><g filter="url(#bf)"><ellipse cx="300" cy="10" rx="300" ry="120" fill="#1a5cff"/><ellipse cx="120" cy="150" rx="220" ry="110" fill="#4f8dff"/><ellipse cx="420" cy="140" rx="160" ry="120" fill="#2973ff"/><ellipse cx="180" cy="330" rx="200" ry="90" fill="#45c8ff"/><ellipse cx="300" cy="470" rx="260" ry="110" fill="#d6e8ff"/><ellipse cx="500" cy="500" rx="120" ry="120" fill="#9aa9ff"/><ellipse cx="10" cy="470" rx="110" ry="110" fill="#6fb0ff"/></g></g><g fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
-<path d="M256 100V196L152 146L206 222Q224 256 184 256H99"/><path d="M256 100V196L152 146L206 222Q224 256 184 256H99" transform="rotate(180 256 256)"/><path d="M293 219 366 146M219 293 146 366"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <clipPath id="tile"><rect width="512" height="512" rx="136"/></clipPath>
+    <radialGradient id="night" cx="73%" cy="114%" r="94%">
+      <stop stop-color="#123481"/><stop offset="1" stop-color="#030407"/>
+    </radialGradient>
+    <radialGradient id="tube">
+      <stop offset=".795" stop-color="#06102a" stop-opacity="0"/>
+      <stop offset=".831" stop-color="#040715" stop-opacity=".85"/>
+      <stop offset=".834" stop-color="#aecbff"/>
+      <stop offset=".844" stop-color="#548cff"/>
+      <stop offset=".878" stop-color="#1555ef"/>
+      <stop offset=".927" stop-color="#092874"/>
+      <stop offset=".96" stop-color="#1555ef"/>
+      <stop offset=".985" stop-color="#aecbff"/>
+      <stop offset="1" stop-color="#437ffc"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#night)"/>
+    <circle cx="571" cy="-158" r="337" fill="url(#tube)"/>
+    <circle cx="622" cy="-5" r="262" fill="url(#tube)"/>
+    <circle cx="-184" cy="550" r="347" fill="url(#tube)"/>
+    <circle cx="3" cy="710" r="319" fill="url(#tube)"/>
+    <g transform="translate(256 256) scale(.94) translate(-256 -256)" fill="none" stroke="white" stroke-width="39" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M256 100V196L152 146L206 222Q224 256 184 256H99"/>
+      <path d="M256 100V196L152 146L206 222Q224 256 184 256H99" transform="rotate(180 256 256)"/>
+      <path d="M293 219 366 146M219 293 146 366"/>
+    </g>
+  </g>
+</svg>

@@ -8,9 +8,9 @@ import { StudioNav } from './StudioNav'
 // Crossfade fixed blur levels across the pen strokes. The same gradient
 // travels over each layer, mirrored either side of the cursor's x position.
 const passes = [
-  { id: 'soft', blur: 22, color: '#3075ff', weights: [1, .84, .24, 0, 0] },
-  { id: 'middle', blur: 10, color: '#77acff', weights: [0, .16, .72, .46, 0] },
-  { id: 'sharp', blur: 2, color: '#b5d7ff', weights: [0, 0, .04, .54, 1] },
+  { id: 'soft', blur: 22, color: 'var(--brand-blue)', weights: [1, .84, .24, 0, 0] },
+  { id: 'middle', blur: 10, color: 'var(--brand-mid)', weights: [0, .16, .72, .46, 0] },
+  { id: 'sharp', blur: 2, color: 'var(--brand-light)', weights: [0, 0, .04, .54, 1] },
 ]
 
 // Each stroke gets a share of the same pen movement proportional to its length.

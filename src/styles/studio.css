@@ -11,7 +11,7 @@
   letter-spacing: -.025em;
 }
 .studio :is(h1,h2,h3) { font-family: inherit; letter-spacing: -.055em; }
-.studio :focus-visible { outline: 2px solid #679bff; outline-offset: 5px; }
+.studio :focus-visible { outline: 2px solid var(--brand-focus); outline-offset: 5px; }
 .studio-header {
   position: fixed;
   inset: 0 0 auto;
@@ -56,8 +56,8 @@
   inset:0;
   z-index:-1;
   pointer-events:none;
-  box-shadow:inset 0 0 80px 0 #144ccd, inset 0 0 32px -8px #6694ff80,
-             inset 0 0 20px -6px #ffffff42, inset 0 6px 6px -2px #2365ff26;
+  box-shadow:inset 0 0 80px 0 color-mix(in srgb, var(--brand-blue) 85%, var(--brand-ink)), inset 0 0 32px -8px color-mix(in srgb, var(--brand-mid) 50%, transparent),
+             inset 0 0 20px -6px #ffffff42, inset 0 6px 6px -2px color-mix(in srgb, var(--brand-blue) 15%, transparent);
   mask-image:linear-gradient(145deg,black, #0001 29%, transparent 52%, #0001 71%,black);
 }
 .studio-center {
@@ -74,7 +74,7 @@
   color:#bdbfc6;
   transition:color .2s;
 }
-.studio a.studio-availability:hover { color:#91bcff; }
+.studio a.studio-availability:hover { color:var(--brand-light); }
 .studio-center h1 { position:relative; font-size:inherit; }
 .studio-name {
   position:absolute;

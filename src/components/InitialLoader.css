@@ -11,7 +11,7 @@
   height: 100%;
 }
 .initial-loader path {
-  stroke: #aecbff;
+  stroke: var(--brand-light);
   stroke-width: 262;
   stroke-dasharray: 1 1;
   animation: ink-cover 1.12s linear both;

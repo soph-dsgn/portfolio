@@ -37,6 +37,7 @@ function useStampDots(enabled: boolean) {
       height = el.clientHeight
       el.width = Math.round(width * ratio)
       el.height = Math.round(height * ratio)
+      ctx.fillStyle = getComputedStyle(el).getPropertyValue('--brand-light').trim()
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
       sync()
     }
@@ -66,7 +67,6 @@ function useStampDots(enabled: boolean) {
       ]
 
       ctx.clearRect(0, 0, width, height)
-      ctx.fillStyle = '#d5e4ff'
       for (let j = spacing / 2 - shiftY * 14; j < height + spacing; j += spacing) {
         for (let i = spacing / 2 - shiftX * 14; i < width + spacing; i += spacing) {
           let dx = 0, dy = 0, light = 0

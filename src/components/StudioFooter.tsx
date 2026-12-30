@@ -1,3 +1,4 @@
+import { AnalyticsSettingsButton } from './PrivacySettings'
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { profile } from '../data/portfolio'
@@ -69,6 +70,7 @@ export function StudioFooter() {
       <nav>
         <Link to="/copyright">{t('Авторские права')}</Link>
         <Link to="/privacy">{t('Политика конфиденциальности')}</Link>
+        <AnalyticsSettingsButton />
         {profile.cv ? <a href={profile.cv}>{t('Резюме')}</a> : <span>{t('Резюме')} — {t('скоро')}</span>}
       </nav>
       <nav>

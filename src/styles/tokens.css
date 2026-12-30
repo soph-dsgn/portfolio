@@ -14,6 +14,13 @@
   --accent-primary: #F3BFDB;
   --accent-ink: var(--surface-primary);
 
+  /* Portfolio accents. Use the light blue on dark surfaces. */
+  --brand-blue: #1555ef;
+  --brand-light: #aecbff;
+  --brand-ink: #071730;
+  --brand-mid: color-mix(in srgb, var(--brand-blue), var(--brand-light) 50%);
+  --brand-focus: color-mix(in srgb, var(--brand-blue), var(--brand-light) 40%);
+
   /* Page geometry. */
   --page-max-width: 1200px;
   --page-gutter: clamp(16px, 3.35vw, 48px);

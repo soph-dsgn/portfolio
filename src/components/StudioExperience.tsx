@@ -10,8 +10,8 @@ function Pair() {
   return <svg className="face-pair" viewBox="0 0 142 84" fill="none" stroke="white" aria-hidden="true">
     <path d="M71 17a39 39 0 1 0 0 50a39 39 0 1 0 0-50Z" strokeWidth="2"/>
     {[41,101].map((x,i) => <g key={x} transform={'translate(' + x + ' 42)'}>
-      <circle r="30" fill={i ? '#020a20' : 'white'} strokeWidth="4"/>
-      <g stroke={i ? 'white' : '#020a20'} strokeWidth="5">
+      <circle r="30" fill={i ? 'var(--brand-ink)' : 'white'} strokeWidth="4"/>
+      <g stroke={i ? 'white' : 'var(--brand-ink)'} strokeWidth="5">
         <path d="M-16 0a16 16 0 0 0 32 0"/>
         <path className="face-eyes" d="M-9 -10v1M9 -10v1" strokeLinecap="round" strokeWidth="7"/>
       </g>
