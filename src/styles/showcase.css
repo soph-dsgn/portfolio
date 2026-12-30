@@ -332,7 +332,11 @@ html:has(.sc) body { background: var(--sc-bg, #fff); }
   border-radius: var(--r-l);
   background: #f4f4f6;
 }
-.sc-slide video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.sc-slide :is(video, .sc-slide-still) { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+/* The still is on screen from the first paint; the video covers it once its first frame is decoded */
+.sc-slide-still { position: absolute; inset: 0; }
+.sc-slide video { position: relative; opacity: 0; }
+.sc-slide video[data-ready='true'] { opacity: 1; }
 .sc-slide-open {
   position: absolute;
   inset: 0;
@@ -344,8 +348,8 @@ html:has(.sc) body { background: var(--sc-bg, #fff); }
   cursor: zoom-in;
 }
 .sc-slide-open:focus-visible { outline: 3px solid var(--sc-blue); outline-offset: -3px; }
-.sc-slide video { transition: transform .5s var(--sc-ease); }
-.sc-slide:hover video { transform: scale(1.03); }
+.sc-slide :is(video, .sc-slide-still) { transition: transform .5s var(--sc-ease), opacity .3s ease; }
+.sc-slide:hover :is(video, .sc-slide-still) { transform: scale(1.03); }
 .sc-slider-view.is-dragging .sc-slide-open { cursor: grabbing; }
 
 html:has(.sc-preview[open]) { overflow: hidden; }
@@ -594,8 +598,12 @@ html:has(.sc-preview[open]) { overflow: hidden; }
   z-index: 50;
   display: flex;
   gap: 8px;
+  /* With left: 50% the bar may only use the right half of the screen; Safari then squeezes the buttons.
+     Its own content width keeps every item at full size. */
+  width: max-content;
   transform: translateX(-50%);
 }
+.sc-dock > * { flex: none; }
 .sc-dock-group {
   display: flex;
   align-items: center;
@@ -607,6 +615,7 @@ html:has(.sc-preview[open]) { overflow: hidden; }
   backdrop-filter: blur(20px) saturate(1.4);
 }
 .sc-dock-link {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -775,7 +784,7 @@ html .privacy-banner :is(a, button):focus-visible { outline: 2px solid var(--sc-
   .sc-case-art img,
 .sc-preview[open]::backdrop,
 .sc-preview-bar { animation: none; }
-  .sc-slide video { transition: none; }
+  .sc-slide :is(video, .sc-slide-still) { transition: none; }
 }
 
 /* ---------- Dot cursor (mouse and trackpad only) ---------- */

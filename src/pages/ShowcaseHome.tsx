@@ -59,21 +59,33 @@ const conceptVideos = projects.find(project => project.id === 'concepts')?.video
 const conceptOrder = ['uglycash', 'sales-analytics', 'train-tickets', 'visual-collection', 'calendar', 'energy', 'messenger']
 const conceptPosters: Record<string, string> = { 'sales-analytics': '/optimized/concepts/poster-2-960.jpg' }
 
-/** Muted looping concept preview: plays only while on screen and while the visitor has not paused it. */
+/** Muted looping concept preview: plays only while on screen and while the visitor has not paused it.
+    A light still sits under the video from the first paint; the video starts buffering as soon as any part
+    of the card shows and fades in over the still once its first frame is ready. */
 function useConceptVideo(id: string, autoplay: boolean, observer: IntersectionObserverInit) {
   const { t } = useLocale()
   const video = useRef<HTMLVideoElement>(null)
   const item = conceptVideos.find(entry => entry.id === id)
   const [playing, setPlaying] = useState(() => autoplay && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [visible, setVisible] = useState(false)
+  const [near, setNear] = useState(false)
+  const [ready, setReady] = useState(false)
   const { rootMargin, threshold } = observer
   useEffect(() => {
     const element = video.current
     if (!element) return
     const watcher = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin, threshold })
+    // Any visible pixel is enough to start downloading, so playback can begin right when the card settles.
+    const loader = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setNear(true); loader.disconnect() } }, { rootMargin: '25% 0px' })
     watcher.observe(element)
-    return () => watcher.disconnect()
+    loader.observe(element)
+    return () => { watcher.disconnect(); loader.disconnect() }
   }, [rootMargin, threshold])
+  useEffect(() => {
+    const element = video.current
+    // Safari does not always start fetching when preload changes, so the download is asked for explicitly.
+    if (near && element && element.readyState === 0 && element.networkState !== element.NETWORK_LOADING) element.load()
+  }, [near])
   useEffect(() => {
     const element = video.current
     if (!element) return
@@ -83,9 +95,12 @@ function useConceptVideo(id: string, autoplay: boolean, observer: IntersectionOb
   }, [playing, visible])
   const index = conceptVideos.findIndex(entry => entry.id === id) + 1
   const title = item ? t(item.title) : ''
-  const media = item && <video ref={video} src={asset(`/optimized/concepts/videos/${index}-960.mp4`)}
-    poster={conceptPosters[id] ? asset(conceptPosters[id]) : item.poster} muted loop playsInline
-    preload="none" width="960" height="720" aria-hidden="true" tabIndex={-1} />
+  const media = item && <>
+    <img className="sc-slide-still" src={asset(`/optimized/concepts/poster-${index}-960.webp`)} alt="" width="960" height="720" decoding="async" draggable={false} />
+    <video ref={video} src={asset(`/optimized/concepts/videos/${index}-960.mp4`)} data-ready={ready}
+      muted loop playsInline preload={near ? 'auto' : 'none'} width="960" height="720" aria-hidden="true" tabIndex={-1}
+      onLoadedData={() => setReady(true)} onPlaying={() => setReady(true)} />
+  </>
   const control = <button type="button" className="sc-play" aria-pressed={playing} aria-label={t(playing ? 'Пауза' : 'Воспроизвести') + ': ' + title}
     onClick={() => setPlaying(value => !value)}><Icon name={playing ? 'pause' : 'play'} /></button>
   return { item, title, media, control }

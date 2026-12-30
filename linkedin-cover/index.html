@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinkedIn cover</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Manrope:wght@500;700;800&family=Instrument+Serif:ital@0;1&family=Young+Serif&family=Instrument+Sans:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* LinkedIn background image: 1584 × 396. On desktop the profile photo covers the lower-left corner,
+     so every variant keeps roughly the first 420px of the bottom half free of notes. */
+  :root { --ink: #1b1b1f; --blue: #2973ff; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #e9e9ec; font-family: Manrope, sans-serif; color: var(--ink); padding: 32px; }
+  h2 { margin: 40px 0 12px; font-size: 15px; font-weight: 700; color: #555; }
+  h2:first-of-type { margin-top: 0; }
+  .frame { width: 100%; max-width: 1584px; aspect-ratio: 1584 / 396; position: relative; overflow: hidden; container-type: inline-size; }
+  .cover { position: absolute; top: 0; left: 0; width: 1584px; height: 396px; background: #fff; transform-origin: 0 0; transform: scale(calc(100cqw / 1584px)); }
+  .safe { position: absolute; left: 0; bottom: 0; width: 420px; height: 210px; border: 1.5px dashed rgba(41, 115, 255, .35); border-left: 0; border-bottom: 0; border-top-right-radius: 16px; display: none; }
+  body.show-safe .safe { display: block; }
+  .note { position: absolute; transform: rotate(var(--r, 0deg)); }
+  .hand { font-family: Caveat, cursive; font-weight: 700; line-height: 1.05; }
+
+  /* A — sticky notes with tape */
+  .sticky { width: 230px; height: 230px; padding: 26px 24px; background: var(--c); box-shadow: 0 14px 22px -12px rgba(0, 0, 0, .28), 0 2px 4px rgba(0, 0, 0, .06); }
+  .sticky::after { content: ''; position: absolute; left: 50%; top: -14px; width: 92px; height: 28px; margin-left: -46px; background: rgba(255, 255, 255, .55); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); transform: rotate(-3deg); }
+  .sticky p { font-size: 40px; }
+  .sticky small { display: block; margin-top: 12px; font-family: Caveat, cursive; font-size: 24px; opacity: .6; }
+
+  /* B — torn white paper with a pin */
+  .torn { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .16)); }
+  .torn .paper { width: 250px; padding: 30px 26px 30px; background: #fdfdfb; clip-path: polygon(0 4%, 6% 0, 13% 3%, 21% 0, 30% 2%, 38% 0, 47% 3%, 55% 0, 64% 2%, 72% 0, 81% 3%, 90% 0, 100% 2%, 100% 97%, 93% 100%, 85% 97%, 76% 100%, 68% 98%, 59% 100%, 50% 97%, 41% 100%, 33% 98%, 24% 100%, 15% 97%, 7% 100%, 0 98%); }
+  .torn p { font-size: 34px; }
+  .torn .pin { top: -6px; }
+  .torn .mark { display: inline; background: linear-gradient(transparent 55%, rgba(255, 208, 47, .7) 55%); }
+  .pin { position: absolute; left: 50%; top: -9px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8fae, #e53560); box-shadow: 0 3px 4px rgba(0, 0, 0, .3); z-index: 2; }
+
+  /* C — lined index cards */
+  .card { width: 270px; padding: 20px 24px 22px; background: #fff; border-radius: 4px; box-shadow: 0 12px 24px -10px rgba(0, 0, 0, .22), 0 0 0 1px rgba(0, 0, 0, .05);
+    background-image: linear-gradient(#ff8a8a, #ff8a8a), repeating-linear-gradient(transparent 0 33px, rgba(41, 115, 255, .22) 33px 34px);
+    background-size: 100% 1.5px, 100% 100%; background-position: 0 54px, 0 54px; background-repeat: no-repeat, repeat; }
+  .card h3 { font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--blue); height: 34px; }
+  .card p { font-size: 30px; line-height: 34px; padding-top: 2px; }
+
+  /* D — minimal: black marker on plain paper squares, one blue accent */
+  .plain { width: 240px; padding: 26px; background: #fafaf8; border-radius: 2px; box-shadow: 0 1px 0 rgba(0, 0, 0, .04), 0 18px 30px -18px rgba(0, 0, 0, .35); }
+  .plain p { font-family: Manrope, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.12; letter-spacing: -.01em; }
+  .plain span { color: var(--blue); }
+  .plain i { display: block; margin-top: 14px; font-style: normal; font-family: Caveat, cursive; font-size: 24px; color: #777; }
+  .clip { position: absolute; top: -16px; left: 28px; width: 18px; height: 42px; border: 3px solid #a8a8b0; border-radius: 9px; border-bottom-color: transparent; }
+
+
+  /* E / F — yellow stickies in the portfolio font, Y2K accents: sparkles, pixel cursor, chrome tape */
+  .y2k { width: 236px; height: 236px; padding: 24px 22px; background: linear-gradient(160deg, #fff27a 0%, #ffe14d 70%, #ffd52e 100%);
+    box-shadow: 0 16px 24px -14px rgba(120, 90, 0, .45), 0 2px 4px rgba(0, 0, 0, .06); font-family: Manrope, sans-serif; }
+  .y2k::after { content: ''; position: absolute; left: 50%; top: -15px; width: 96px; height: 30px; margin-left: -48px; transform: rotate(var(--tr, -4deg));
+    background: linear-gradient(100deg, rgba(255,255,255,.9) 0%, rgba(205,215,235,.75) 35%, rgba(255,255,255,.95) 55%, rgba(185,198,225,.7) 100%); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .y2k p { font-size: 27px; font-weight: 800; line-height: 1.08; letter-spacing: -.02em; }
+  .y2k b { color: var(--blue); font-weight: 800; }
+  .y2k small { display: block; margin-top: 12px; font-size: 15px; font-weight: 600; opacity: .55; letter-spacing: 0; }
+  .y2k .tag { display: inline-block; margin-bottom: 12px; padding: 4px 10px; border-radius: 999px; background: var(--ink); color: #fff27a; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .spark { position: absolute; width: var(--s, 34px); height: var(--s, 34px); color: var(--c, var(--blue)); transform: rotate(var(--r, 0deg)); }
+  .spark svg, .cursor svg, .smile svg { display: block; width: 100%; height: 100%; }
+  .cursor { position: absolute; width: 34px; height: 40px; }
+  .smile { position: absolute; width: 46px; height: 46px; transform: rotate(var(--r, 0deg)); }
+  .bubble { position: absolute; font-family: Manrope, sans-serif; font-weight: 800; font-size: 15px; padding: 7px 14px; border-radius: 999px; background: var(--blue); color: #fff; transform: rotate(var(--r, 0deg)); box-shadow: 0 6px 12px -6px rgba(41,115,255,.6); }
+
+
+  /* G / H — reference 1 layout (a calm row of pale yellow notes, black marker drawings) in ticket shapes from reference 2 */
+  .tix { position: absolute; width: 196px; height: 214px; transform: rotate(var(--r, 0deg)); filter: drop-shadow(0 10px 12px rgba(90, 70, 0, .16)) drop-shadow(0 1px 1px rgba(0, 0, 0, .05)); }
+  .tix > svg.shape { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tix .in { position: absolute; inset: 0; display: grid; place-items: center; padding: 30px 26px; text-align: center; color: #141414; }
+  .tix .in svg { width: 100%; height: auto; overflow: visible; }
+  .tix .in svg * { fill: none; stroke: #141414; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .tix .caps { font-family: Manrope, sans-serif; font-weight: 800; font-size: 25px; line-height: 1.02; letter-spacing: -.01em; text-transform: uppercase; }
+  .tix .small { font-family: Manrope, sans-serif; font-weight: 600; font-size: 18px; line-height: 1.2; }
+  .tix .marker { font-family: Caveat, cursive; font-weight: 700; font-size: 34px; line-height: .98; }
+  .tix .marker.big { font-size: 38px; text-transform: uppercase; letter-spacing: .01em; line-height: .9; }
+  .tix .sub { display: block; margin-top: 8px; font-size: 11px; font-weight: 700; letter-spacing: .04em; opacity: .55; text-transform: none; }
+
+
+  /* I / J — G reworked: paper, not UI. Warm grey ground, die-cut tickets with paper grain, a soft neutral shadow,
+     editorial serif with a quiet sans for the small print */
+  .cover.grey { background: #eef0f3; }
+  .pt { position: absolute; width: var(--w, 196px); height: var(--h, 226px); transform: rotate(var(--r, 0deg));
+    filter: drop-shadow(0 1px 1px rgba(40, 38, 30, .10)) drop-shadow(0 10px 14px rgba(40, 38, 30, .07)); }
+  .pt > svg.shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .pt .in { position: absolute; inset: 0; padding: 22px 20px 20px; color: #161514; display: flex; flex-direction: column; }
+  .pt .num { white-space: nowrap; font-family: 'Instrument Serif', serif; font-size: 36px; line-height: .95; letter-spacing: -.01em; }
+  .pt .num i { font-style: italic; }
+  .pt .rule { height: 1px; background: #161514; opacity: .85; margin: 12px 0 8px; }
+  .pt .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-family: 'Instrument Sans', sans-serif; font-size: 12.5px; font-weight: 600; padding: 5px 0; border-bottom: 1px solid rgba(22, 21, 20, .25); }
+  .pt .row span:last-child { font-family: 'Instrument Serif', serif; font-size: 16px; font-weight: 400; text-align: right; }
+  .pt .doodle { margin-top: auto; align-self: center; width: 62%; max-height: 52px; }
+  .pt .doodle * { fill: none; stroke: #161514; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .pt .big { margin: auto 0; font-family: 'Instrument Serif', serif; font-size: 40px; line-height: 1; text-align: center; }
+  .pt .big i { font-style: italic; }
+  .pt .foot { font-family: 'Instrument Sans', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .02em; text-align: center; opacity: .6; }
+  .side-note { position: absolute; font-family: 'Instrument Serif', serif; font-style: italic; font-size: 22px; color: #161514; }
+
+
+  /* K / L — reference: very large soft serif set against loose one-colour line doodles */
+  .ys { position: absolute; font-family: 'Young Serif', serif; color: #141414; line-height: .86; letter-spacing: -.02em; white-space: nowrap; }
+  .dd { position: absolute; overflow: visible; }
+  .dd * { fill: none; stroke: var(--blue); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .dd .fill { fill: var(--blue); stroke: none; }
+
+
+  /* M / N — the sticker row again (reference 1), now with the poster's type lesson:
+     each note filled by one heavy soft serif phrase, the drawings light, loose and hand-made */
+  .pt .ysb { margin: auto 0; font-family: 'Young Serif', serif; font-size: 40px; line-height: .9; letter-spacing: -.025em; color: #141414; }
+  .pt .ysb.c { text-align: center; }
+  .pt .hd { margin: auto; overflow: visible; }
+  .pt .hd * { fill: none; stroke: var(--ink-d, #141414); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+  .controls { margin-bottom: 18px; font-size: 14px; display: flex; gap: 16px; align-items: center; }
+  .controls button { font: inherit; padding: 8px 14px; border: 0; border-radius: 999px; background: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="controls">
+  <button type="button" onclick="document.body.classList.toggle('show-safe')">Показать зону под фото профиля</button>
+  <span>Размер обложки LinkedIn: 1584 × 396. Чтобы сохранить картинку, откройте вариант по ссылке ниже и сделайте скриншот, или используйте PNG из папки</span>
+</div>
+
+<h2>M — стикеры, крупный мягкий сериф, рисунки от руки</h2>
+<div class="frame"><div class="cover grey" id="m" style="--ink-d:#141414">
+  <div class="pt" style="left:476px;top:92px;--r:2.5deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="gMm0" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="13"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="lMm0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M20 0H176A20 20 0 0 0 196 20V206A20 20 0 0 0 176 226H20A20 20 0 0 0 0 206V20A20 20 0 0 0 20 0Z" fill="url(#lMm0)"/><path d="M20 0H176A20 20 0 0 0 196 20V206A20 20 0 0 0 176 226H20A20 20 0 0 0 0 206V20A20 20 0 0 0 20 0Z" fill="#000" filter="url(#gMm0)"/></svg><div class="in"><div class="ysb">need<br>a ux<br>friend?</div></div></div>
+  <div class="pt" style="left:690px;top:82px;--r:-2deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="gMm1" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="14"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="lMm1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M12 0H184A12 12 0 0 1 196 12V91.0A22 22 0 0 0 196 135.0V214A12 12 0 0 1 184 226H12A12 12 0 0 1 0 214V135.0A22 22 0 0 0 0 91.0V12A12 12 0 0 1 12 0Z" fill="url(#lMm1)"/><path d="M12 0H184A12 12 0 0 1 196 12V91.0A22 22 0 0 0 196 135.0V214A12 12 0 0 1 184 226H12A12 12 0 0 1 0 214V135.0A22 22 0 0 0 0 91.0V12A12 12 0 0 1 12 0Z" fill="#000" filter="url(#gMm1)"/></svg><div class="in"><svg class="hd" width="150" height="160" viewBox="0 0 150 160">
+<path d="M34 68C33 92 34 114 38 130C40 138 46 142 56 142.5L92 142C102 141.5 107 137 109 129C112 113 113 92 112 68C86 66.5 60 66.5 34 68Z"/>
+<path d="M112 82C126 80 134 86 133 98C132 110 122 115 110 113"/>
+<path d="M30 146C60 148.5 90 148.5 120 146"/>
+<path d="M73 56C70 48 62 44 58 50C54 57 64 62 73 72C82 62 92 57 88 50C84 44 76 48 73 56Z"/>
+<path d="M54 36C50 30 56 26 52 18M96 34C92 28 98 24 94 16"/>
+<path transform="translate(4 10) scale(0.6) rotate(0 20 20)" d="M20 3C20.8 13.2 26.2 18.6 37 20.2C26.4 21.3 21.4 26.2 20.2 37C18.8 26.6 13.4 21.6 3 20C13.6 18.9 18.9 13.6 20 3Z"/><path transform="translate(118 30) scale(0.45) rotate(15 20 20)" d="M20 3C20.8 13.2 26.2 18.6 37 20.2C26.4 21.3 21.4 26.2 20.2 37C18.8 26.6 13.4 21.6 3 20C13.6 18.9 18.9 13.6 20 3Z"/><path d="M50 96C58 99 66 99 74 96" /><circle cx="56" cy="88" r="1.6"/><circle cx="70" cy="88" r="1.6"/>
+</svg></div></div>
+  <div class="pt" style="left:904px;top:100px;--r:1.5deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="gMm2" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="15"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="lMm2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M40 0H156A12 12 0 0 1 168 12V18A28 28 0 0 0 196 46V208A18 18 0 0 1 178 226H18A18 18 0 0 1 0 208V46A28 28 0 0 0 28 18V12A12 12 0 0 1 40 0Z" fill="url(#lMm2)"/><path d="M40 0H156A12 12 0 0 1 168 12V18A28 28 0 0 0 196 46V208A18 18 0 0 1 178 226H18A18 18 0 0 1 0 208V46A28 28 0 0 0 28 18V12A12 12 0 0 1 40 0Z" fill="#000" filter="url(#gMm2)"/></svg><div class="in"><div class="ysb c">user<br>friendly</div></div></div>
+  <div class="pt" style="left:1118px;top:86px;--r:-3deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="gMm3" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="16"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="lMm3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M12 0H60.0A38 38 0 0 0 136.0 0H184A12 12 0 0 1 196 12V214A12 12 0 0 1 184 226H12A12 12 0 0 1 0 214V12A12 12 0 0 1 12 0Z" fill="url(#lMm3)"/><path d="M12 0H60.0A38 38 0 0 0 136.0 0H184A12 12 0 0 1 196 12V214A12 12 0 0 1 184 226H12A12 12 0 0 1 0 214V12A12 12 0 0 1 12 0Z" fill="#000" filter="url(#gMm3)"/></svg><div class="in"><svg class="hd" width="160" height="150" viewBox="0 0 160 150">
+<path d="M18 112C40 34 112 34 140 108"/>
+<path d="M18 112 40 46M140 108 122 42" stroke-dasharray="1 7"/>
+<rect x="11" y="105" width="14" height="14" rx="2" transform="rotate(-4 18 112)"/>
+<rect x="133" y="101" width="14" height="14" rx="2" transform="rotate(5 140 108)"/>
+<circle cx="40" cy="45" r="5"/><circle cx="122" cy="41" r="5"/>
+<path transform="translate(66 4) scale(0.65) rotate(0 20 20)" d="M20 3C20.8 13.2 26.2 18.6 37 20.2C26.4 21.3 21.4 26.2 20.2 37C18.8 26.6 13.4 21.6 3 20C13.6 18.9 18.9 13.6 20 3Z"/><path transform="translate(4 24) scale(0.45) rotate(20 20 20)" d="M20 3C20.8 13.2 26.2 18.6 37 20.2C26.4 21.3 21.4 26.2 20.2 37C18.8 26.6 13.4 21.6 3 20C13.6 18.9 18.9 13.6 20 3Z"/><path transform="translate(138 124) scale(0.4) rotate(0 20 20)" d="M20 3C20.8 13.2 26.2 18.6 37 20.2C26.4 21.3 21.4 26.2 20.2 37C18.8 26.6 13.4 21.6 3 20C13.6 18.9 18.9 13.6 20 3Z"/>
+</svg></div></div>
+  <div class="pt" style="left:1332px;top:98px;--r:2deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="gMm4" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="17"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="lMm4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M12 0H184A12 12 0 0 1 196 12V214A12 12 0 0 1 184 226H136.0A38 38 0 0 0 60.0 226H12A12 12 0 0 1 0 214V12A12 12 0 0 1 12 0Z" fill="url(#lMm4)"/><path d="M12 0H184A12 12 0 0 1 196 12V214A12 12 0 0 1 184 226H136.0A38 38 0 0 0 60.0 226H12A12 12 0 0 1 0 214V12A12 12 0 0 1 12 0Z" fill="#000" filter="url(#gMm4)"/></svg><div class="in"><div class="ysb" style="font-size:36px;margin-bottom:40px">product<br>designer.</div></div></div>
+  <div class="safe"></div>
+</div></div>
+
+<h2>N — то же, рисунки синим</h2>
+<div class="frame"><div class="cover grey" id="n" style="--ink-d:#2973ff">
+  <div class="pt" style="left:476px;top:92px;--r:2.5deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="gMn0" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="13"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="lMn0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M20 0H176A20 20 0 0 0 196 20V206A20 20 0 0 0 176 226H20A20 20 0 0 0 0 206V20A20 20 0 0 0 20 0Z" fill="url(#lMn0)"/><path d="M20 0H176A20 20 0 0 0 196 20V206A20 20 0 0 0 176 226H20A20 20 0 0 0 0 206V20A20 20 0 0 0 20 0Z" fill="#000" filter="url(#gMn0)"/></svg><div class="in"><div class="ysb" style="font-size:44px">4px<br>club</div></div></div>
+  <div class="pt" style="left:690px;top:82px;--r:-2deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="gMn1" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="14"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="lMn1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M12 0H184A12 12 0 0 1 196 12V91.0A22 22 0 0 0 196 135.0V214A12 12 0 0 1 184 226H12A12 12 0 0 1 0 214V135.0A22 22 0 0 0 0 91.0V12A12 12 0 0 1 12 0Z" fill="url(#lMn1)"/><path d="M12 0H184A12 12 0 0 1 196 12V91.0A22 22 0 0 0 196 135.0V214A12 12 0 0 1 184 226H12A12 12 0 0 1 0 214V135.0A22 22 0 0 0 0 91.0V12A12 12 0 0 1 12 0Z" fill="#000" filter="url(#gMn1)"/></svg><div class="in"><svg class="hd" width="150" height="120" viewBox="0 0 150 120"><circle cx="75" cy="60" r="28"/><path d="M44 54C16 60 6 74 16 80C28 88 78 78 112 60C140 45 146 30 132 28C124 27 114 30 104 35"/><path transform="translate(8 6) scale(0.65) rotate(0 20 20)" d="M20 3C21 13 26 18.5 37 20C26.5 21.5 21.2 26 20 37C18.6 26.3 13.6 21.4 3 20C13.4 18.7 18.8 13.5 20 3Z"/><path transform="translate(116 84) scale(0.55) rotate(10 20 20)" d="M20 3C21 13 26 18.5 37 20C26.5 21.5 21.2 26 20 37C18.6 26.3 13.6 21.4 3 20C13.4 18.7 18.8 13.5 20 3Z"/><circle cx="128" cy="16" r="3"/></svg></div></div>
+  <div class="pt" style="left:904px;top:100px;--r:1.5deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="gMn2" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="15"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="lMn2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M40 0H156A12 12 0 0 1 168 12V18A28 28 0 0 0 196 46V208A18 18 0 0 1 178 226H18A18 18 0 0 1 0 208V46A28 28 0 0 0 28 18V12A12 12 0 0 1 40 0Z" fill="url(#lMn2)"/><path d="M40 0H156A12 12 0 0 1 168 12V18A28 28 0 0 0 196 46V208A18 18 0 0 1 178 226H18A18 18 0 0 1 0 208V46A28 28 0 0 0 28 18V12A12 12 0 0 1 40 0Z" fill="#000" filter="url(#gMn2)"/></svg><div class="in"><div class="ysb">fewer<br>steps,<br>more<br>trust</div></div></div>
+  <div class="pt" style="left:1118px;top:86px;--r:-3deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="gMn3" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="16"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="lMn3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M12 0H60.0A38 38 0 0 0 136.0 0H184A12 12 0 0 1 196 12V214A12 12 0 0 1 184 226H12A12 12 0 0 1 0 214V12A12 12 0 0 1 12 0Z" fill="url(#lMn3)"/><path d="M12 0H60.0A38 38 0 0 0 136.0 0H184A12 12 0 0 1 196 12V214A12 12 0 0 1 184 226H12A12 12 0 0 1 0 214V12A12 12 0 0 1 12 0Z" fill="#000" filter="url(#gMn3)"/></svg><div class="in"><svg class="hd" width="150" height="110" viewBox="0 0 150 110"><path d="M12 74C34 40 70 30 128 40"/><path d="M110 24C118 30 124 35 130 40 122 46 114 52 106 58"/><path transform="translate(10 8) scale(0.65) rotate(0 20 20)" d="M20 3C21 13 26 18.5 37 20C26.5 21.5 21.2 26 20 37C18.6 26.3 13.6 21.4 3 20C13.4 18.7 18.8 13.5 20 3Z"/><path transform="translate(112 74) scale(0.45) rotate(20 20 20)" d="M20 3C21 13 26 18.5 37 20C26.5 21.5 21.2 26 20 37C18.6 26.3 13.6 21.4 3 20C13.4 18.7 18.8 13.5 20 3Z"/></svg></div></div>
+  <div class="pt" style="left:1332px;top:98px;--r:2deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="gMn4" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="17"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="lMn4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M12 0H184A12 12 0 0 1 196 12V214A12 12 0 0 1 184 226H136.0A38 38 0 0 0 60.0 226H12A12 12 0 0 1 0 214V12A12 12 0 0 1 12 0Z" fill="url(#lMn4)"/><path d="M12 0H184A12 12 0 0 1 196 12V214A12 12 0 0 1 184 226H136.0A38 38 0 0 0 60.0 226H12A12 12 0 0 1 0 214V12A12 12 0 0 1 12 0Z" fill="#000" filter="url(#gMn4)"/></svg><div class="in"><div class="ysb" style="font-size:36px;margin-bottom:40px">hi, i’m<br>sophie.</div></div></div>
+  <div class="safe"></div>
+</div></div>
+
+<h2>K — крупный мягкий сериф и рисунки линией</h2>
+<div class="frame"><div class="cover grey" id="k">
+  <div class="ys" style="left:470px;top:58px;font-size:118px">user</div>
+  <div class="ys" style="left:720px;top:146px;font-size:118px">friendly</div>
+  <div class="ys" style="left:1080px;top:252px;font-size:84px">by default.</div>
+  <svg class="dd" style="left:1250px;top:44px;width:96px;height:62px;transform:rotate(-8deg)" viewBox="0 0 96 62"><circle cx="48" cy="31" r="18"/><path d="M28 27C10 30 2 38 7 43C14 50 46 44 70 33C92 23 98 13 88 11C82 10 74 12 67 16"/></svg>
+  <svg class="dd" style="left:930px;top:40px;width:58px;height:66px;transform:rotate(-10deg)" viewBox="0 0 58 66"><path d="M8 6C8.5 24 9 40 9.5 56L22 44.5 31 62 40 57.6 31.5 40.5 48 40C35 29 21 17 8 6Z"/><path d="M44 8 50 2M50 18 57 17M38 4 38.5 -2"/></svg>
+  <svg class="dd" style="left:560px;top:262px;width:150px;height:60px;transform:rotate(8deg)" viewBox="0 0 150 60"><path d="M6 40C30 18 70 10 132 22"/><path d="M116 8 134 22 114 34"/></svg>
+  <svg class="dd" style="left:1450px;top:128px;width:84px;height:70px;transform:rotate(6deg)" viewBox="0 0 84 70"><path d="M4 4.5C30 4 56 3.5 80 5 80.5 26 80 46 79 66 54 66.5 30 66 5 65.5 4.5 44 4 24 4 4.5Z"/><path d="M30 5 29.5 66M55 4.5 55.5 66M4.5 35 80 34.5"/></svg>
+  <svg class="dd" style="left:1390px;top:60px;width:34px;height:34px;transform:rotate(0deg)" viewBox="0 0 40 40"><path d="M20 3C21 13 26 18.5 37 20C26.5 21.5 21.2 26 20 37C18.6 26.3 13.6 21.4 3 20C13.4 18.7 18.8 13.5 20 3Z"/></svg><svg class="dd" style="left:1528px;top:58px;width:22px;height:22px;transform:rotate(15deg)" viewBox="0 0 40 40"><path d="M20 3C21 13 26 18.5 37 20C26.5 21.5 21.2 26 20 37C18.6 26.3 13.6 21.4 3 20C13.4 18.7 18.8 13.5 20 3Z"/></svg><svg class="dd" style="left:470px;top:210px;width:26px;height:26px;transform:rotate(0deg)" viewBox="0 0 40 40"><path d="M20 3C21 13 26 18.5 37 20C26.5 21.5 21.2 26 20 37C18.6 26.3 13.6 21.4 3 20C13.4 18.7 18.8 13.5 20 3Z"/></svg><svg class="dd" style="left:1100px;top:90px;width:30px;height:30px;transform:rotate(-10deg)" viewBox="0 0 40 40"><path d="M20 3C21 13 26 18.5 37 20C26.5 21.5 21.2 26 20 37C18.6 26.3 13.6 21.4 3 20C13.4 18.7 18.8 13.5 20 3Z"/></svg><svg class="dd" style="left:1470px;top:200px;width:30px;height:30px;transform:rotate(0deg)" viewBox="0 0 40 40"><path d="M20 3C21 13 26 18.5 37 20C26.5 21.5 21.2 26 20 37C18.6 26.3 13.6 21.4 3 20C13.4 18.7 18.8 13.5 20 3Z"/></svg>
+  <svg class="dd" style="left:640px;top:200px;width:26px;height:26px;transform:rotate(12deg)" viewBox="0 0 40 40"><path d="M20 4 24.5 15.5 36.5 16 27 23.5 30.5 35.5 20 28.5 9.6 35.4 13 23.6 3.6 16.2 15.6 15.4Z"/></svg><svg class="dd" style="left:1205px;top:214px;width:22px;height:22px;transform:rotate(-8deg)" viewBox="0 0 40 40"><path d="M20 4 24.5 15.5 36.5 16 27 23.5 30.5 35.5 20 28.5 9.6 35.4 13 23.6 3.6 16.2 15.6 15.4Z"/></svg><svg class="dd" style="left:1060px;top:300px;width:26px;height:26px;transform:rotate(0deg)" viewBox="0 0 40 40"><path d="M20 4 24.5 15.5 36.5 16 27 23.5 30.5 35.5 20 28.5 9.6 35.4 13 23.6 3.6 16.2 15.6 15.4Z"/></svg>
+  <svg class="dd" style="left:1350px;top:90px;width:9px;height:9px" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.2"/></svg><svg class="dd" style="left:612px;top:236px;width:8px;height:8px" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.2"/></svg><svg class="dd" style="left:1015px;top:320px;width:9px;height:9px" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.2"/></svg><svg class="dd" style="left:1480px;top:262px;width:8px;height:8px" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.2"/></svg>
+  <div class="safe"></div>
+</div></div>
+
+<h2>L — то же, со стикерами-билетами</h2>
+<div class="frame"><div class="cover grey" id="l">
+  <div class="ys" style="left:472px;top:70px;font-size:104px">good flows</div>
+  <div class="ys" style="left:740px;top:196px;font-size:104px">ahead</div>
+  <svg class="dd" style="left:1290px;top:300px;width:30px;height:30px;transform:rotate(0deg)" viewBox="0 0 40 40"><path d="M20 3C21 13 26 18.5 37 20C26.5 21.5 21.2 26 20 37C18.6 26.3 13.6 21.4 3 20C13.4 18.7 18.8 13.5 20 3Z"/></svg><svg class="dd" style="left:1080px;top:300px;width:24px;height:24px;transform:rotate(20deg)" viewBox="0 0 40 40"><path d="M20 3C21 13 26 18.5 37 20C26.5 21.5 21.2 26 20 37C18.6 26.3 13.6 21.4 3 20C13.4 18.7 18.8 13.5 20 3Z"/></svg><svg class="dd" style="left:690px;top:150px;width:28px;height:28px;transform:rotate(0deg)" viewBox="0 0 40 40"><path d="M20 4 24.5 15.5 36.5 16 27 23.5 30.5 35.5 20 28.5 9.6 35.4 13 23.6 3.6 16.2 15.6 15.4Z"/></svg><svg class="dd" style="left:470px;top:250px;width:24px;height:24px;transform:rotate(-14deg)" viewBox="0 0 40 40"><path d="M20 4 24.5 15.5 36.5 16 27 23.5 30.5 35.5 20 28.5 9.6 35.4 13 23.6 3.6 16.2 15.6 15.4Z"/></svg><svg class="dd" style="left:1062px;top:138px;width:9px;height:9px" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.2"/></svg><svg class="dd" style="left:720px;top:190px;width:8px;height:8px" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.2"/></svg>
+  <svg class="dd" style="left:1040px;top:86px;width:150px;height:60px;transform:rotate(-4deg)" viewBox="0 0 150 60"><path d="M6 40C30 18 70 10 132 22"/><path d="M116 8 134 22 114 34"/></svg>
+  <div class="safe"></div>
+  <div class="pt" style="left:1350px;top:56px;--r:-4deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="g20" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="13"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="l20" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M20 0H176A20 20 0 0 0 196 20V206A20 20 0 0 0 176 226H20A20 20 0 0 0 0 206V20A20 20 0 0 0 20 0Z" fill="url(#l20)"/><path d="M20 0H176A20 20 0 0 0 196 20V206A20 20 0 0 0 176 226H20A20 20 0 0 0 0 206V20A20 20 0 0 0 20 0Z" fill="#000" filter="url(#g20)"/></svg><div class="in"><div class="ys" style="position:static;margin:auto;font-size:46px;text-align:center;line-height:.95">4px<br>club</div></div></div>
+  <div class="pt" style="left:1125px;top:170px;--r:5deg;--w:170px;--h:196px"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="g21" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="13"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="l21" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M20 0H176A20 20 0 0 0 196 20V206A20 20 0 0 0 176 226H20A20 20 0 0 0 0 206V20A20 20 0 0 0 20 0Z" fill="url(#l21)"/><path d="M20 0H176A20 20 0 0 0 196 20V206A20 20 0 0 0 176 226H20A20 20 0 0 0 0 206V20A20 20 0 0 0 20 0Z" fill="#000" filter="url(#g21)"/></svg><div class="in"><svg class="dd" style="position:static;margin:auto;width:96px;height:96px" viewBox="0 0 40 40"><path d="M20 3C21 13 26 18.5 37 20C26.5 21.5 21.2 26 20 37C18.6 26.3 13.6 21.4 3 20C13.4 18.7 18.8 13.5 20 3Z"/></svg></div></div>
+  <svg class="dd" style="left:1515px;top:250px;width:58px;height:66px;transform:rotate(-10deg)" viewBox="0 0 58 66"><path d="M8 6C8.5 24 9 40 9.5 56L22 44.5 31 62 40 57.6 31.5 40.5 48 40C35 29 21 17 8 6Z"/><path d="M44 8 50 2M50 18 57 17M38 4 38.5 -2"/></svg>
+</div></div>
+
+<h2>I — G доработанный: бумажные билеты, редакционный шрифт</h2>
+<div class="frame"><div class="cover grey" id="i">
+  <div class="pt" style="left:476px;top:86px;--r:-3deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="g0" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="l0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M12 0H184A12 12 0 0 1 196 12V91.0A22 22 0 0 0 196 135.0V214A12 12 0 0 1 184 226H12A12 12 0 0 1 0 214V135.0A22 22 0 0 0 0 91.0V12A12 12 0 0 1 12 0Z" fill="url(#l0)"/><path d="M12 0H184A12 12 0 0 1 196 12V91.0A22 22 0 0 0 196 135.0V214A12 12 0 0 1 184 226H12A12 12 0 0 1 0 214V135.0A22 22 0 0 0 0 91.0V12A12 12 0 0 1 12 0Z" fill="#000" filter="url(#g0)"/></svg><div class="in"><div class="num">ux <i>( 01 )</i></div><div class="rule"></div><div class="row"><span>Focus</span><span>flows, logic</span></div><div class="row"><span>Tools</span><span>CJM, user flow</span></div><svg class="doodle" viewBox="0 0 140 40"><path d="M6 26C40 18 82 15 128 19"/><path d="M113 7 130 19 113 31"/></svg></div></div>
+  <div class="pt" style="left:690px;top:104px;--r:2deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="g1" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="l1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M12 0H60.0A38 38 0 0 0 136.0 0H184A12 12 0 0 1 196 12V214A12 12 0 0 1 184 226H12A12 12 0 0 1 0 214V12A12 12 0 0 1 12 0Z" fill="url(#l1)"/><path d="M12 0H60.0A38 38 0 0 0 136.0 0H184A12 12 0 0 1 196 12V214A12 12 0 0 1 184 226H12A12 12 0 0 1 0 214V12A12 12 0 0 1 12 0Z" fill="#000" filter="url(#g1)"/></svg><div class="in"><div class="num" style="margin-top:28px">ui <i>( 02 )</i></div><div class="rule"></div><div class="row"><span>Focus</span><span>grids, states</span></div><div class="row"><span>Grid</span><span>4px</span></div><svg class="doodle" viewBox="0 0 120 80"><path d="M6 6H114V74H6Z"/><path d="M42 6V74M78 6V74M6 40H114"/></svg></div></div>
+  <div class="pt" style="left:904px;top:82px;--r:-1.5deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="g2" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="l2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M20 0H176A20 20 0 0 0 196 20V206A20 20 0 0 0 176 226H20A20 20 0 0 0 0 206V20A20 20 0 0 0 20 0Z" fill="url(#l2)"/><path d="M20 0H176A20 20 0 0 0 196 20V206A20 20 0 0 0 176 226H20A20 20 0 0 0 0 206V20A20 20 0 0 0 20 0Z" fill="#000" filter="url(#g2)"/></svg><div class="in"><div class="num">research <i>( 03 )</i></div><div class="rule"></div><div class="row"><span>Focus</span><span>why, not what</span></div><div class="row"><span>Mode</span><span>interviews</span></div><svg class="doodle" viewBox="0 0 140 70"><path d="M8 36C34 6 106 6 132 36C106 64 34 64 8 36Z"/><circle cx="70" cy="36" r="13"/><circle cx="74" cy="32" r="2"/></svg></div></div>
+  <div class="pt" style="left:1118px;top:100px;--r:2.5deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="g3" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="6"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="l3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M40 0H156A12 12 0 0 1 168 12V18A28 28 0 0 0 196 46V208A18 18 0 0 1 178 226H18A18 18 0 0 1 0 208V46A28 28 0 0 0 28 18V12A12 12 0 0 1 40 0Z" fill="url(#l3)"/><path d="M40 0H156A12 12 0 0 1 168 12V18A28 28 0 0 0 196 46V208A18 18 0 0 1 178 226H18A18 18 0 0 1 0 208V46A28 28 0 0 0 28 18V12A12 12 0 0 1 40 0Z" fill="#000" filter="url(#g3)"/></svg><div class="in"><div class="num" style="margin-top:22px">systems <i>( 04 )</i></div><div class="rule"></div><div class="row"><span>Focus</span><span>components</span></div><div class="row"><span>Rule</span><span>one source</span></div></div></div>
+  <div class="pt" style="left:1332px;top:84px;--r:-2deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="g4" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="l4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M12 0H184A12 12 0 0 1 196 12V214A12 12 0 0 1 184 226H136.0A38 38 0 0 0 60.0 226H12A12 12 0 0 1 0 214V12A12 12 0 0 1 12 0Z" fill="url(#l4)"/><path d="M12 0H184A12 12 0 0 1 196 12V214A12 12 0 0 1 184 226H136.0A38 38 0 0 0 60.0 226H12A12 12 0 0 1 0 214V12A12 12 0 0 1 12 0Z" fill="#000" filter="url(#g4)"/></svg><div class="in"><div class="num">product <i>( 05 )</i></div><div class="rule"></div><div class="row"><span>Field</span><span>fintech, b2b</span></div><div class="row"><span>Goal</span><span>metrics move</span></div></div></div>
+  <div class="safe"></div>
+</div></div>
+
+<h2>J — G доработанный: короткие заметки и рисунки</h2>
+<div class="frame"><div class="cover grey" id="j">
+  <div class="pt" style="left:476px;top:92px;--r:2.5deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="g10" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="13"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="l10" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M20 0H176A20 20 0 0 0 196 20V206A20 20 0 0 0 176 226H20A20 20 0 0 0 0 206V20A20 20 0 0 0 20 0Z" fill="url(#l10)"/><path d="M20 0H176A20 20 0 0 0 196 20V206A20 20 0 0 0 176 226H20A20 20 0 0 0 0 206V20A20 20 0 0 0 20 0Z" fill="#000" filter="url(#g10)"/></svg><div class="in"><div class="big">fewer <i>steps,</i><br>more <i>trust</i></div><div class="foot">UX note</div></div></div>
+  <div class="pt" style="left:690px;top:82px;--r:-2deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="g11" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="14"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="l11" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M12 0H184A12 12 0 0 1 196 12V91.0A22 22 0 0 0 196 135.0V214A12 12 0 0 1 184 226H12A12 12 0 0 1 0 214V135.0A22 22 0 0 0 0 91.0V12A12 12 0 0 1 12 0Z" fill="url(#l11)"/><path d="M12 0H184A12 12 0 0 1 196 12V91.0A22 22 0 0 0 196 135.0V214A12 12 0 0 1 184 226H12A12 12 0 0 1 0 214V135.0A22 22 0 0 0 0 91.0V12A12 12 0 0 1 12 0Z" fill="#000" filter="url(#g11)"/></svg><div class="in"><svg class="doodle" style="margin:auto;width:80%" viewBox="0 0 140 40"><path d="M6 26C40 18 82 15 128 19"/><path d="M113 7 130 19 113 31"/></svg></div></div>
+  <div class="pt" style="left:904px;top:100px;--r:1.5deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="g12" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="15"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="l12" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M40 0H156A12 12 0 0 1 168 12V18A28 28 0 0 0 196 46V208A18 18 0 0 1 178 226H18A18 18 0 0 1 0 208V46A28 28 0 0 0 28 18V12A12 12 0 0 1 40 0Z" fill="url(#l12)"/><path d="M40 0H156A12 12 0 0 1 168 12V18A28 28 0 0 0 196 46V208A18 18 0 0 1 178 226H18A18 18 0 0 1 0 208V46A28 28 0 0 0 28 18V12A12 12 0 0 1 40 0Z" fill="#000" filter="url(#g12)"/></svg><div class="in"><div class="big" style="margin-top:44px"><i>user</i><br>friendly</div><div class="foot">by default</div></div></div>
+  <div class="pt" style="left:1118px;top:86px;--r:-3deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="g13" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="16"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="l13" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M12 0H60.0A38 38 0 0 0 136.0 0H184A12 12 0 0 1 196 12V214A12 12 0 0 1 184 226H12A12 12 0 0 1 0 214V12A12 12 0 0 1 12 0Z" fill="url(#l13)"/><path d="M12 0H60.0A38 38 0 0 0 136.0 0H184A12 12 0 0 1 196 12V214A12 12 0 0 1 184 226H12A12 12 0 0 1 0 214V12A12 12 0 0 1 12 0Z" fill="#000" filter="url(#g13)"/></svg><div class="in"><svg class="doodle" style="margin:auto;width:78%" viewBox="0 0 140 70"><path d="M8 36C34 6 106 6 132 36C106 64 34 64 8 36Z"/><circle cx="70" cy="36" r="13"/><circle cx="74" cy="32" r="2"/></svg></div></div>
+  <div class="pt" style="left:1332px;top:98px;--r:2deg"><svg class="shape" viewBox="0 0 196 226"><defs><filter id="g14" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="17"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="l14" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1ad"/><stop offset="1" stop-color="#f6e88f"/></linearGradient></defs><path d="M12 0H184A12 12 0 0 1 196 12V214A12 12 0 0 1 184 226H136.0A38 38 0 0 0 60.0 226H12A12 12 0 0 1 0 214V12A12 12 0 0 1 12 0Z" fill="url(#l14)"/><path d="M12 0H184A12 12 0 0 1 196 12V214A12 12 0 0 1 184 226H136.0A38 38 0 0 0 60.0 226H12A12 12 0 0 1 0 214V12A12 12 0 0 1 12 0Z" fill="#000" filter="url(#g14)"/></svg><div class="in"><div class="big">product<br><i>designer.</i></div><div class="foot" style="margin-bottom:34px">Sophie Strelchenko</div></div></div>
+  <div class="safe"></div>
+</div></div>
+
+<h2>G — билеты-стикеры, шрифт портфолио</h2>
+<div class="frame"><div class="cover" id="g">
+  <div class="tix" style="left:488px;top:92px;--r:-3deg"><svg class="shape" viewBox="0 0 196 214"><path d="M14 0H182A14 14 0 0 1 196 14V86A21 21 0 0 0 196 128V200A14 14 0 0 1 182 214H14A14 14 0 0 1 0 200V128A21 21 0 0 0 0 86V14A14 14 0 0 1 14 0Z" fill="#fbf0a2"/></svg><div class="in"><p class="small">can we make it&nbsp;simpler?</p></div></div>
+  <div class="tix" style="left:703px;top:108px;--r:2deg"><svg class="shape" viewBox="0 0 196 214"><path d="M14 0H62A36 36 0 0 0 134 0H182A14 14 0 0 1 196 14V200A14 14 0 0 1 182 214H14A14 14 0 0 1 0 200V14A14 14 0 0 1 14 0Z" fill="#fbf0a2"/></svg><div class="in"><svg viewBox="0 0 140 40"><path d="M6 24C40 18 80 16 128 18"/><path d="M112 6 130 18 112 30"/></svg></div></div>
+  <div class="tix" style="left:918px;top:86px;--r:-1.5deg"><svg class="shape" viewBox="0 0 196 214"><path d="M22 0H174A22 22 0 0 0 196 22V192A22 22 0 0 0 174 214H22A22 22 0 0 0 0 192V22A22 22 0 0 0 22 0Z" fill="#fbf0a2"/></svg><div class="in"><p class="caps">user<br>friendly<span class="sub">by default</span></p></div></div>
+  <div class="tix" style="left:1133px;top:104px;--r:3deg"><svg class="shape" viewBox="0 0 196 214"><path d="M40 0H156A14 14 0 0 1 170 14V24A26 26 0 0 0 196 50V194A20 20 0 0 1 176 214H20A20 20 0 0 1 0 194V50A26 26 0 0 0 26 24V14A14 14 0 0 1 40 0Z" fill="#fbf0a2"/></svg><div class="in"><svg viewBox="0 0 120 110"><rect x="10" y="22" width="86" height="34" rx="17"/><path d="M58 50 58 96 70 84 79 104 88 100 79 80 95 80Z"/><path d="M104 14 112 6M108 28 118 26M92 6 94 0"/></svg></div></div>
+  <div class="tix" style="left:1348px;top:88px;--r:-2deg"><svg class="shape" viewBox="0 0 196 214"><path d="M14 0H182A14 14 0 0 1 196 14V200A14 14 0 0 1 182 214H134A36 36 0 0 0 62 214H14A14 14 0 0 1 0 200V14A14 14 0 0 1 14 0Z" fill="#fbf0a2"/></svg><div class="in"><p class="caps">product<br>designer.<span class="sub">by Sophie Strelchenko</span></p></div></div>
+  <div class="safe"></div>
+</div></div>
+
+<h2>H — билеты-стикеры, маркер от руки</h2>
+<div class="frame"><div class="cover" id="h">
+  <div class="tix" style="left:488px;top:94px;--r:2.5deg"><svg class="shape" viewBox="0 0 196 214"><path d="M22 0H174A22 22 0 0 0 196 22V192A22 22 0 0 0 174 214H22A22 22 0 0 0 0 192V22A22 22 0 0 0 22 0Z" fill="#fbf0a2"/></svg><div class="in"><p class="marker">do you have a&nbsp;minute for UX?</p></div></div>
+  <div class="tix" style="left:703px;top:84px;--r:-2deg"><svg class="shape" viewBox="0 0 196 214"><path d="M14 0H182A14 14 0 0 1 196 14V86A21 21 0 0 0 196 128V200A14 14 0 0 1 182 214H14A14 14 0 0 1 0 200V128A21 21 0 0 0 0 86V14A14 14 0 0 1 14 0Z" fill="#fbf0a2"/></svg><div class="in"><svg viewBox="0 0 140 40"><path d="M6 24C40 18 80 16 128 18"/><path d="M112 6 130 18 112 30"/></svg></div></div>
+  <div class="tix" style="left:918px;top:104px;--r:1.5deg"><svg class="shape" viewBox="0 0 196 214"><path d="M40 0H156A14 14 0 0 1 170 14V24A26 26 0 0 0 196 50V194A20 20 0 0 1 176 214H20A20 20 0 0 1 0 194V50A26 26 0 0 0 26 24V14A14 14 0 0 1 40 0Z" fill="#fbf0a2"/></svg><div class="in"><p class="marker big">4px<br>enjoyer</p></div></div>
+  <div class="tix" style="left:1133px;top:90px;--r:-3deg"><svg class="shape" viewBox="0 0 196 214"><path d="M14 0H62A36 36 0 0 0 134 0H182A14 14 0 0 1 196 14V200A14 14 0 0 1 182 214H14A14 14 0 0 1 0 200V14A14 14 0 0 1 14 0Z" fill="#fbf0a2"/></svg><div class="in"><svg viewBox="0 0 90 140" style="width:auto;height:150px"><rect x="8" y="4" width="74" height="132" rx="14"/><path d="M34 12H56"/><path d="M22 40H68M22 54H58M22 68H64"/><rect x="22" y="94" width="46" height="18" rx="9"/></svg></div></div>
+  <div class="tix" style="left:1348px;top:100px;--r:2deg"><svg class="shape" viewBox="0 0 196 214"><path d="M14 0H182A14 14 0 0 1 196 14V200A14 14 0 0 1 182 214H134A36 36 0 0 0 62 214H14A14 14 0 0 1 0 200V14A14 14 0 0 1 14 0Z" fill="#fbf0a2"/></svg><div class="in"><p class="marker big">user<br>friendly.</p></div></div>
+  <div class="safe"></div>
+</div></div>
+
+<h2>E — жёлтые стикеры, Y2K</h2>
+<div class="frame"><div class="cover" id="e">
+  <div class="note y2k" style="--r:-4deg;left:470px;top:76px"><span class="tag">rule #1</span><p>сначала <b>задача</b>, потом экран</p></div>
+  <div class="note y2k" style="--r:3deg;--tr:5deg;left:760px;top:54px"><p>ошибку проще <b>предотвратить</b>, чем объяснить</p><small>(база)</small></div>
+  <div class="note y2k" style="--r:-2deg;left:1050px;top:92px"><p><b>флоу</b> &gt; пиксели</p><small>но пиксели тоже ✦</small></div>
+  <div class="note y2k" style="--r:5deg;--tr:-6deg;left:1325px;top:44px;width:220px;height:220px"><p>4px<br><b>enjoyer</b></p><small>сетка — это любовь</small></div>
+  <span class="spark" style="left:448px;top:40px;--s:30px"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z"/></svg></span>
+  <span class="spark" style="left:735px;top:300px;--s:22px;--c:#1b1b1f"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z"/></svg></span>
+  <span class="spark" style="left:1012px;top:50px;--s:40px;--r:12deg"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z"/></svg></span>
+  <span class="spark" style="left:1295px;top:300px;--s:26px"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z"/></svg></span>
+  <span class="spark" style="left:1550px;top:280px;--s:18px;--c:#1b1b1f"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z"/></svg></span>
+  <span class="cursor" style="left:690px;top:248px"><svg viewBox="0 0 17 20" shape-rendering="crispEdges"><path fill="#fff" stroke="#1b1b1f" stroke-width="1.2" d="M1 1v15l4-4 3 7 3-1.3-3-6.7h6Z"/></svg></span>
+  <span class="smile" style="left:1268px;top:24px;--r:-12deg"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#2973ff"/><circle cx="17" cy="20" r="3" fill="#fff27a"/><circle cx="31" cy="20" r="3" fill="#fff27a"/><path d="M14 28c3 6 17 6 20 0" fill="none" stroke="#fff27a" stroke-width="3.5" stroke-linecap="round"/></svg></span>
+  <div class="safe"></div>
+</div></div>
+
+<h2>F — жёлтые стикеры россыпью, Y2K</h2>
+<div class="frame"><div class="cover" id="f">
+  <div class="note y2k" style="--r:6deg;left:500px;top:120px;width:210px;height:210px"><p>user <b>friendly</b> by default</p></div>
+  <div class="note y2k" style="--r:-5deg;--tr:6deg;left:735px;top:40px"><span class="tag">ux</span><p>меньше шагов — <b>больше</b> уверенности</p></div>
+  <div class="note y2k" style="--r:3deg;left:1010px;top:128px;width:220px;height:220px"><p>красиво = <b>работает</b></p><small>иначе не считается</small></div>
+  <div class="note y2k" style="--r:-3deg;--tr:-3deg;left:1290px;top:52px"><span class="tag">product</span><p>метрика &gt; <b>мнение</b></p><small>sorry not sorry</small></div>
+  <span class="spark" style="left:470px;top:60px;--s:42px"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z"/></svg></span>
+  <span class="spark" style="left:700px;top:330px;--s:24px;--c:#1b1b1f"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z"/></svg></span>
+  <span class="spark" style="left:975px;top:44px;--s:28px;--r:20deg"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z"/></svg></span>
+  <span class="spark" style="left:1255px;top:320px;--s:34px"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z"/></svg></span>
+  <span class="spark" style="left:1540px;top:40px;--s:22px;--c:#1b1b1f"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z"/></svg></span>
+  <span class="bubble" style="left:1200px;top:30px;--r:-6deg">✦ open to work ✦</span>
+  <span class="cursor" style="left:1210px;top:300px"><svg viewBox="0 0 17 20" shape-rendering="crispEdges"><path fill="#fff" stroke="#1b1b1f" stroke-width="1.2" d="M1 1v15l4-4 3 7 3-1.3-3-6.7h6Z"/></svg></span>
+  <span class="smile" style="left:690px;top:20px;--r:10deg"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#2973ff"/><circle cx="17" cy="20" r="3" fill="#fff27a"/><circle cx="31" cy="20" r="3" fill="#fff27a"/><path d="M14 28c3 6 17 6 20 0" fill="none" stroke="#fff27a" stroke-width="3.5" stroke-linecap="round"/></svg></span>
+  <div class="safe"></div>
+</div></div>
+
+<h2>A — стикеры на скотче</h2>
+<div class="frame"><div class="cover" id="a">
+  <div class="note sticky" style="--c:#ffe36e;--r:-4deg;left:470px;top:70px"><p class="hand">Сначала задача, потом экран</p></div>
+  <div class="note sticky" style="--c:#ffc2d9;--r:3deg;left:760px;top:52px"><p class="hand" style="font-size:33px">Ошибку проще предотвратить, чем объяснить</p></div>
+  <div class="note sticky" style="--c:#bcd6ff;--r:-2deg;left:1050px;top:86px"><p class="hand">Флоу важнее пикселей</p><small>но пиксели тоже</small></div>
+  <div class="note sticky" style="--c:#c9f2d4;--r:5deg;left:1320px;top:40px"><p class="hand">4px — это стиль жизни</p></div>
+  <div class="safe"></div>
+</div></div>
+
+<h2>B — рваные листы на булавках</h2>
+<div class="frame"><div class="cover" id="b">
+  <div class="note torn" style="--r:-3deg;left:480px;top:60px"><span class="pin"></span><div class="paper"><p class="hand">Хороший интерфейс — тот, в котором <span class="mark">не ошибаешься</span></p></div></div>
+  <div class="note torn" style="--r:2deg;left:780px;top:96px"><span class="pin"></span><div class="paper"><p class="hand">Каждый экран отвечает на вопрос <span class="mark">«что дальше?»</span></p></div></div>
+  <div class="note torn" style="--r:-1.5deg;left:1070px;top:48px"><span class="pin"></span><div class="paper"><p class="hand">Сложное <span class="mark">не прячем</span>, а раскладываем по шагам</p></div></div>
+  <div class="note torn" style="--r:4deg;left:1340px;top:120px"><span class="pin"></span><div class="paper" style="width:210px"><p class="hand">Метрика &gt; мнение</p></div></div>
+  <div class="safe"></div>
+</div></div>
+
+<h2>C — карточки в линейку</h2>
+<div class="frame"><div class="cover" id="c">
+  <div class="note card" style="--r:-2deg;left:470px;top:58px"><h3>Research</h3><p class="hand">Слушать пользователя, а не своё «я бы сделала так»</p></div>
+  <div class="note card" style="--r:2.5deg;left:775px;top:88px"><h3>UX</h3><p class="hand">Меньше шагов, больше уверенности на каждом</p></div>
+  <div class="note card" style="--r:-1deg;left:1070px;top:40px;width:270px"><h3>UI</h3><p class="hand">Сетка, ритм, 4px — и тишина вокруг главного</p></div>
+  <div class="note card" style="--r:3deg;left:1375px;top:160px;width:195px"><h3>Product</h3><p class="hand">Красиво — это когда работает</p></div>
+  <div class="safe"></div>
+</div></div>
+
+<h2>D — строгие листы, один акцент</h2>
+<div class="frame"><div class="cover" id="d">
+  <div class="note plain" style="--r:-2deg;left:480px;top:70px"><span class="clip"></span><p>Сначала <span>задача</span>, потом экран</p><i>— правило №1</i></div>
+  <div class="note plain" style="--r:1.5deg;left:770px;top:110px"><span class="clip"></span><p style="font-size:23px">Ошибку проще <span>предотвратить</span>, чем объяснить</p></div>
+  <div class="note plain" style="--r:-1deg;left:1055px;top:56px"><span class="clip"></span><p><span>Флоу</span> важнее пикселей</p><i>но пиксели тоже</i></div>
+  <div class="note plain" style="--r:2.5deg;left:1325px;top:128px;width:210px"><span class="clip"></span><p>4px <span>enjoyer</span></p></div>
+  <div class="safe"></div>
+</div></div>
+</body>
+</html>

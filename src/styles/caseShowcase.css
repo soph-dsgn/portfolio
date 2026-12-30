@@ -288,8 +288,10 @@ html .case-shell--editorial .scc-section .case-inline-media-item :is(img, pictur
 /* Stepper: dots on one track, names and notes under them */
 .scv-stepper { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: calc(16 * var(--u)); margin: 0; padding: calc(12 * var(--u)) calc(8 * var(--u)) calc(4 * var(--u)); list-style: none; }
 .scv-stepper li { --dot: var(--sc-ink); position: relative; display: flex; flex-direction: column; gap: calc(6 * var(--u)); padding-top: calc(40 * var(--u)); min-width: 0; }
-.scv-stepper li:not(:last-child)::after { content: ''; position: absolute; top: calc(11 * var(--u)); left: calc(30 * var(--u)); right: calc(-16 * var(--u)); height: 2px; background: var(--scv-line); }
-.scv-stepper-dot { position: absolute; top: 0; left: 0; z-index: 1; width: calc(24 * var(--u)); height: calc(24 * var(--u)); border: calc(5 * var(--u)) solid #fff; border-radius: 50%; background: var(--dot); }
+/* The track runs from the centre of one dot to the centre of the next and hides under them */
+.scv-stepper li:not(:last-child)::after { content: ''; position: absolute; top: calc(12 * var(--u) - 1px); left: calc(12 * var(--u)); right: calc(-28 * var(--u)); height: 2px; background: #d6d6d9; }
+/* The white ring is a shadow outside the dot, so no dark edge shows through it at any zoom */
+.scv-stepper-dot { position: absolute; top: calc(5 * var(--u)); left: calc(5 * var(--u)); z-index: 1; width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 calc(5 * var(--u)) #fff; }
 .scv-stepper strong { color: var(--sc-ink); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 500; }
 .scv-stepper li > span:not(.scv-stepper-dot) { color: rgba(8, 8, 8, .6); font-size: var(--fs-caption); line-height: var(--lh-caption); }
 
@@ -501,8 +503,8 @@ html .case-shell--editorial .scc-section .case-editorial-text > p.case-narrative
   html .case-shell--editorial .scc-section .case-editorial-text > p.case-narrative-lead + :is(ul, ol):not(:first-child) { margin-top: 8px; }
   .scv-stepper { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 4px 0; }
   .scv-stepper li { padding: 0 0 0 34px; gap: 2px; }
-  .scv-stepper li:not(:last-child)::after { top: 22px; bottom: -18px; left: 9px; right: auto; width: 2px; height: auto; }
-  .scv-stepper-dot { top: 0; width: 20px; height: 20px; border-width: 4px; }
+  .scv-stepper li:not(:last-child)::after { top: 12px; bottom: -30px; left: 9px; right: auto; width: 2px; height: auto; }
+  .scv-stepper-dot { top: 6px; left: 4px; width: 12px; height: 12px; box-shadow: 0 0 0 4px #fff; }
   .scv-stepper strong { font-size: var(--fs-small); line-height: var(--lh-small); }
   .scv-stepper li > span:not(.scv-stepper-dot) { font-size: var(--fs-caption); line-height: var(--lh-caption); }
   .scv-receipt { width: 100%; padding: 4px 16px; border-radius: var(--r-m); }
