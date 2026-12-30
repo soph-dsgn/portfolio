@@ -14,7 +14,7 @@ export type ShowcaseCase = {
   pills: Pill[][]
   /** The one result on the home tile, when the first pill would read the same as another case's. */
   tileMetric?: string
-  art: { stem: string; width: number; height: number; wide?: boolean; /** a full-bleed cover that fills the frame */ cover?: boolean }
+  art: { stem: string; revision?: string; width: number; height: number; wide?: boolean; /** a full-bleed cover that fills the frame */ cover?: boolean }
   /** The home tile's own full-bleed cover, when it differs from the case header art */
   tile?: { stem: string; width: number; height: number }
   /** Optional motion cover used only on the home tile. */
@@ -59,7 +59,7 @@ export const showcaseCases: Record<'skywallet' | 'partner-portal', ShowcaseCase>
     title: '«Деньги ушли, а что с ордером?» Собрала Partner Portal, где можно найти обмен, сверить суммы и проверить, дошёл ли вебхук. Всё это без пинга в поддержку',
     points: ['Дашборд за период: обороты, комиссии, статусы', 'Поиск и проверка ордера в web и mobile', 'Диагностика вебхуков без переписки с поддержкой'],
     pills: [['Проверка ордера −20–30%'], ['Обращения в поддержку −15–25%']],
-    art: { stem: 'partner-portal-cover', width: 1280, height: 873, cover: true },
+    art: { stem: 'partner-portal-cover', revision: '20261230a', width: 1280, height: 873, cover: true },
     tile: { stem: 'partner-portal-tile', width: 1280, height: 1400 },
     tileVideo: { src: '/optimized/home/partner-portal-tile.mp4?v=4x3', poster: '/optimized/home/partner-portal-video-poster.jpg?v=4x3' },
     brand: 'Partner Portal',

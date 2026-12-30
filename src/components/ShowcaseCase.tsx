@@ -45,7 +45,8 @@ export function CaseTile({ item }: { item: ShowcaseCase }) {
 
 export function CaseHero({ item, facts }: { item: ShowcaseCase; facts: [string, ReactNode][] }) {
   const { t } = useLocale()
-  const art = (width: number) => asset(`/optimized/home/${item.art.stem}-${width}.webp`)
+  const revision = item.art.revision ? `?v=${item.art.revision}` : ''
+  const art = (width: number) => asset(`/optimized/home/${item.art.stem}-${width}.webp${revision}`)
   return <header className="scc-hero">
     {/* The logo springs in, the name rises word by word, then the summary and the cover follow */}
     <motion.img className="scc-logo" src={item.company.logo} alt={item.company.name} width="56" height="56" decoding="async"

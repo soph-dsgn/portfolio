@@ -9,7 +9,7 @@ type SourceImage = {
   height: number
 }
 
-const partnerPortalMediaRevision = '20261228a'
+const partnerPortalMediaRevision = '20261230a'
 
 function image({ file, caption, width, height }: SourceImage): CaseImage {
   const stem = file.replace(/\.[^.]+$/, '').normalize('NFC')
