@@ -916,17 +916,12 @@ html:has(.sc-preview[open]) { overflow: hidden; }
   color: #fff;
   background: #19191c;
   box-shadow: 0 8px 36px #0002;
-}
-.analytics-notice {
   position: fixed;
   z-index: 150;
-  left: clamp(12px, 2vw, 32px);
-  bottom: max(clamp(12px, 2vw, 32px), env(safe-area-inset-bottom));
+  inset: auto max(clamp(12px, 2vw, 32px), env(safe-area-inset-right)) max(clamp(12px, 2vw, 32px), env(safe-area-inset-bottom)) auto;
+  margin: 0;
 }
-.analytics-dialog { margin: auto; }
-.analytics-dialog::backdrop { background: #0009; backdrop-filter: blur(12px); }
-html:has(.analytics-dialog[open]) { overflow: hidden; }
-body:has(.analytics-dialog[open]) .analytics-notice { visibility: hidden; }
+body:has(.analytics-dialog:popover-open) .analytics-notice { visibility: hidden; }
 .analytics-card {
   padding: 22px;
   font: 400 15px/1.4 var(--font-sans);
@@ -943,8 +938,10 @@ body:has(.analytics-dialog[open]) .analytics-notice { visibility: hidden; }
   letter-spacing: -.05em;
 }
 .analytics-card p { color: #d7dae2; margin: 14px 0 6px; }
-.analytics-card .analytics-status { color: var(--brand-light); }
-.analytics-card a { color: var(--brand-light); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.analytics-card .analytics-status { color: #bdbdc3; }
+.analytics-card a { color: white; font-size: 14px; text-decoration: none; }
+.analytics-card a:hover { opacity: .8; }
+.analytics-card a span { color: inherit; padding: 0; }
 .analytics-buttons { display: flex; gap: 8px; margin-top: 20px; }
 .analytics-buttons button, .analytics-close {
   border: 0;
@@ -956,10 +953,10 @@ body:has(.analytics-dialog[open]) .analytics-notice { visibility: hidden; }
   flex: 1;
   cursor: pointer;
 }
-.analytics-buttons button:last-child { background: var(--brand-light); color: var(--brand-ink); }
+.analytics-buttons button:last-child { background: var(--brand-blue); color: white; }
 .analytics-card .analytics-close { flex: 0 0 36px; min-height: 36px; font-size: 24px; border-radius: 50%; }
 .analytics-card button:hover { filter: brightness(1.15); }
-.analytics-card :focus-visible { outline: 2px solid var(--brand-focus); outline-offset: 3px; }
+.analytics-card :focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 3px; }
 .analytics-open {
   padding: .4em 0;
   border: 0;

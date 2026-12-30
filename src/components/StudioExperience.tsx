@@ -110,7 +110,7 @@ function Details({ index, close }: { index: number; close: () => void }) {
         <p className="file-meta">{t(row.role)} / {t(row.period)}</p>
         {row.summary && <p>{t(row.summary)}</p>}
         {row.example && <p>{t(row.example)}</p>}
-        {row.certificateUrl && <a href={row.certificateUrl} target="_blank" rel="noreferrer">{t('Посмотреть сертификат')} ↗</a>}
+        {row.certificateUrl && <a href={row.certificateUrl} target="_blank" rel="noreferrer">{t('Посмотреть сертификат')}<Icon name="external" /></a>}
       </section>)}
     </article>
   </dialog>

@@ -1,4 +1,4 @@
-import { useRef, useSyncExternalStore } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { publicAsset } from '../lib/publicAsset'
 import { useLocale } from '../i18n/locale'
@@ -14,49 +14,50 @@ export function PrivacySettings({ banner = false }: { banner?: boolean }) {
   const consent = useSyncExternalStore(subscribe, getAnalyticsConsent)
   const english = locale === 'en'
   const { pathname } = useLocation()
+  const [dismissed, setDismissed] = useState(false)
   if (!banner) return <InlineChoice consent={consent} english={english} />
-  if (consent !== null || pathname === '/privacy') return null
+  if (dismissed || consent !== null || pathname === '/privacy') return null
   return <aside className="analytics-notice" aria-labelledby="analytics-heading">
-    <ConsentCard />
+    <ConsentCard headingId="analytics-heading" close={() => setDismissed(true)} />
   </aside>
 }
 
 export function AnalyticsSettingsButton() {
   const { locale } = useLocale()
-  const dialog = useRef<HTMLDialogElement>(null)
+  const dialog = useRef<HTMLDivElement>(null)
   const english = locale === 'en'
   return <>
     <button type="button" className="analytics-open" aria-haspopup="dialog"
-      onClick={() => dialog.current?.showModal()}>
+      popoverTarget="analytics-settings">
       {english ? 'Analytics settings' : 'Настройки аналитики'}
     </button>
-    <dialog className="analytics-dialog" ref={dialog} aria-labelledby="analytics-settings-heading">
-      <ConsentCard close={() => dialog.current?.close()} />
-    </dialog>
+    <div id="analytics-settings" popover="auto" role="dialog" className="analytics-dialog" ref={dialog} aria-labelledby="analytics-settings-heading">
+      <ConsentCard headingId="analytics-settings-heading" close={() => dialog.current?.hidePopover()} />
+    </div>
   </>
 }
 
-function ConsentCard({ close }: { close?: () => void }) {
+function ConsentCard({ headingId, close }: { headingId: string; close: () => void }) {
   const { locale } = useLocale()
   const consent = useSyncExternalStore(subscribe, getAnalyticsConsent)
   const english = locale === 'en'
   const choose = (value: 'allow' | 'deny') => {
-    close?.()
+    close()
     if (value !== consent) setAnalyticsConsent(value)
   }
   return <div className="analytics-card">
     <div className="analytics-heading">
       <img src={publicAsset('/stickers/eyes.webp')} alt="" width="50" height="50" />
-      <h2 id={close ? 'analytics-settings-heading' : 'analytics-heading'}>
+      <h2 id={headingId}>
         {english ? 'A little tracking, just for UX' : 'Немного слежки, но только ради UX'}
       </h2>
-      {close && <button className="analytics-close" type="button" onClick={close}
-        aria-label={english ? 'Close' : 'Закрыть'}>×</button>}
+      <button className="analytics-close" type="button" onClick={close}
+        aria-label={english ? 'Close' : 'Закрыть'}>×</button>
     </div>
     <p>{english
       ? 'Yandex Metrica collects visit statistics. If you accept, Metrica and Clarity also record sessions. Decline to turn off all analytics'
       : 'Яндекс Метрика собирает статистику посещений. С вашего согласия Метрика и Clarity также записывают сессии. При отказе вся аналитика отключается'}</p>
-    <Link to="/privacy" onClick={close}>{english ? 'Privacy policy' : 'Политика конфиденциальности'}</Link>
+    <Link to="/privacy" onClick={close}>{english ? 'Privacy policy' : 'Политика конфиденциальности'} <span aria-hidden="true">→</span></Link>
     {consent && <p className="analytics-status">{consent === 'allow'
       ? (english ? 'Analytics enabled' : 'Аналитика включена')
       : (english ? 'Analytics disabled' : 'Аналитика выключена')}</p>}

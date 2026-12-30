@@ -6,6 +6,7 @@ import {
   Route,
   Routes,
   useLocation,
+  useNavigate,
   useNavigationType,
 } from 'react-router-dom'
 import { ShowcaseHome } from './pages/ShowcaseHome'
@@ -31,17 +32,27 @@ function AnalyticsTracking() {
 }
 
 function ScrollToPage() {
-  const { pathname, hash, key } = useLocation()
+  const { pathname, search, hash, key } = useLocation()
+  const navigate = useNavigate()
   const navigationType = useNavigationType()
   const previousPath = useRef<string | null>(null)
   useLayoutEffect(() => {
     if (previousPath.current !== null && previousPath.current !== pathname) {
-      cancelSectionNavigation()
       document.getElementById('main-content')?.focus({ preventScroll: true })
     }
     cancelSectionNavigation()
-    const restored = navigationType === 'POP' ? savedPageScroll(key) : undefined
-    if (restored !== undefined) {
+    // An explicit section link is a PUSH. A return from a case starts at the hero,
+    // even if the previous home entry still points to the case list.
+    const historyVisit = navigationType === 'POP'
+    const startAtHero = pathname === '/' && historyVisit && (
+      (previousPath.current === null && (!hash || hash === '#cases')) ||
+      previousPath.current?.startsWith('/projects/')
+    )
+    const restored = historyVisit ? savedPageScroll(key) : undefined
+    if (startAtHero) {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      if (hash) navigate({ pathname, search }, { replace: true })
+    } else if (restored !== undefined) {
       window.scrollTo({ top: restored, behavior: 'instant' })
     } else if (hash) {
       const target = document.getElementById(hash.slice(1))
@@ -52,14 +63,14 @@ function ScrollToPage() {
       window.scrollTo({ top: 0, behavior: 'instant' })
     previousPath.current = pathname
     return () => savePageScroll(key, window.scrollY)
-  }, [pathname, hash, key, navigationType])
+  }, [pathname, search, hash, key, navigationType, navigate])
   return null
 }
 function InnerLayout() {
   const { pathname } = useLocation()
   const isCase = pathname.startsWith('/projects/')
   return <div className="studio studio-inner" id="intro">
-    <StudioNav backTo={isCase ? '/#cases' : '/'} />
+    <StudioNav backTo="/" />
     <Outlet />
     <div id="contacts" className="sc">
       {isCase && <StudioContact location="case-cta" />}

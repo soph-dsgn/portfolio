@@ -281,7 +281,7 @@ html:has(.file-dialog[open]) { overflow:hidden; }
   color:white;
   cursor:pointer;
 }
-.studio .file-dialog a { display:inline-block; margin-top:14px; color:var(--brand-light); font-size:15px; }
+.studio .file-dialog a { display:inline-flex; align-items:center; gap:4px; margin-top:14px; color:var(--brand-light); font-size:15px; }
 
 .studio #contacts { padding:0 0 var(--inset); }
 .studio-end {
@@ -303,6 +303,7 @@ html:has(.file-dialog[open]) { overflow:hidden; }
 }
 .studio .end-top h2 { font-size:clamp(30px,3vw,56px); font-weight:600; line-height:1; }
 .end-top a { display:inline-flex; align-items:center; gap:.3em; }
+.end-top .arrow-icon { overflow:visible; }
 .studio .studio-end a:where(:not(.analytics-dialog *)) { color:inherit; }
 .studio .studio-end a:where(:not(.analytics-dialog *)):hover { color:var(--brand-blue); }
 .end-links {
