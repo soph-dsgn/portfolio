@@ -21,7 +21,7 @@ export function Check() {
 export function CaseTile({ item }: { item: ShowcaseCase }) {
   const { t } = useLocale()
   const { video } = useViewportVideo(0.25)
-  const picture = item.tile ?? item.art
+  const picture = item.art
   const art = (width: number) => asset(`/optimized/home/${picture.stem}-${width}.webp`)
   const metric = item.tileMetric ?? item.pills[0]?.[0]
   return <article>

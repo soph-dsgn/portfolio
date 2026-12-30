@@ -15,8 +15,6 @@ export type ShowcaseCase = {
   /** The one result on the home tile, when the first pill would read the same as another case's. */
   tileMetric?: string
   art: { stem: string; revision?: string; width: number; height: number; wide?: boolean; /** a full-bleed cover that fills the frame */ cover?: boolean }
-  /** The home tile's own full-bleed cover, when it differs from the case header art */
-  tile?: { stem: string; width: number; height: number }
   /** Optional motion cover used only on the home tile. */
   tileVideo?: { src: string; poster: string }
   /** Product name inside the home title: painted with the case light. Never translated, so it splits any locale. */
@@ -44,7 +42,6 @@ export const showcaseCases: Record<'skywallet' | 'partner-portal', ShowcaseCase>
     pills: [[{ text: 'Ошибки при отправке −20–30%', note: 'после редизайна' }], ['Время перевода −15–25%', 'Первая транзакция +10–15%']],
     tileMetric: 'Первая транзакция +10–15%',
     art: { stem: 'skywallet-art', width: 1280, height: 960, cover: true },
-    tile: { stem: 'skywallet-tile', width: 1280, height: 960 },
     tileVideo: { src: '/optimized/home/skywallet-tile.mp4', poster: '/optimized/home/skywallet-video-poster.jpg' },
     brand: 'SkyWallet',
     icon: 'card',
@@ -60,7 +57,6 @@ export const showcaseCases: Record<'skywallet' | 'partner-portal', ShowcaseCase>
     points: ['Дашборд за период: обороты, комиссии, статусы', 'Поиск и проверка ордера в web и mobile', 'Диагностика вебхуков без переписки с поддержкой'],
     pills: [['Проверка ордера −20–30%'], ['Обращения в поддержку −15–25%']],
     art: { stem: 'partner-portal-cover', revision: '20261230a', width: 1280, height: 873, cover: true },
-    tile: { stem: 'partner-portal-tile', width: 1280, height: 1400 },
     tileVideo: { src: '/optimized/home/partner-portal-tile.mp4?v=4x3', poster: '/optimized/home/partner-portal-video-poster.jpg?v=4x3' },
     brand: 'Partner Portal',
     icon: 'grid',

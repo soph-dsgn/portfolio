@@ -82,26 +82,3 @@ export function ContactCta({ location = 'cta', Heading = RiseText }: {
     </Magnetic>
   </section>
 }
-
-/** Plain text footer: an invitation with contact links on one side, credits and legal links below. Shared by every page. */
-/** Quiet closing line: copyright and authorship on the left, a back-to-top pill on the right. Contacts live in the dock. */
-export function ShowcaseFooter({ id }: { location?: string; id?: string }) {
-  const { t } = useLocale()
-  const top = () => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
-  }
-  return <footer className="sc-site-footer" id={id}>
-    <div className="sc-footer-note">
-      <p>© 2026, {t('дизайнила Софья Стрельченко')}</p>
-      <p className="sc-footer-links">
-        <Link className="sc-footer-legal" to="/copyright">{t('Авторские права')}</Link>
-        <Link className="sc-footer-legal" to="/privacy">{t('Политика конфиденциальности')}</Link>
-      </p>
-    </div>
-    <button type="button" className="sc-footer-top" onClick={top}>
-      {t('Только наверх')}
-      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 16V4m-5 5 5-5 5 5" /></svg>
-    </button>
-  </footer>
-}
